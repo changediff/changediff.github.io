@@ -1,0 +1,12 @@
+# changediff
+
+> 记录技术、折腾与生活
+
+## Site index
+
+- [Home page](https://changediff.github.io/index.md)
+- [博客](https://changediff.github.io/blog/index.md): 技术、运维、折腾与生活，从 2022 年写到现在
+- [笔记](https://changediff.github.io/notes/index.md): 好记性不如烂笔头：HTTPS、负载均衡、Linux 与 macOS 的零散记录
+- [知识库](https://changediff.github.io/wiki/index.md): 按主题整理的系统知识与命令笔记
+- [标签](https://changediff.github.io/tags/)
+- [关于](https://changediff.github.io/more/index.md): 运维工程师@杭州，记录技术、折腾与生活

@@ -1,372 +1,536 @@
-<!DOCTYPE html>
-<html lang='zh-CN'>
+<!doctype html><html itemscope itemtype=http://schema.org/WebPage dir=ltr lang=zh-CN data-td-typography=technical data-td-preset=paper data-td-site-preset=paper data-td-theme-init><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name=color-scheme content="light dark"><meta name=theme-color content="#f7f6f3" data-td-canvas-light=#f7f6f3 data-td-canvas-dark=#161513><style>html{background:#f7f6f3;color:#21201c}html[data-bs-theme=dark]{background:#161513;color:#ece9e3}html[data-td-preset=slate]{background:#f1f4f8;color:#16222e}html[data-td-preset=slate][data-bs-theme=dark]{background:#0b1119;color:#e8eef6}html[data-td-preset=github]{background:#fff;color:#1f2328}html[data-td-preset=github][data-bs-theme=dark]{background:#0d1117;color:#f0f6fc}html[data-td-preset=ink]{background:#f3ead7;color:#241a10}html[data-td-preset=ink][data-bs-theme=dark]{background:#1b1730;color:#e3ddd0}html[data-td-preset=news]{background:#f0eee8;color:#161616}html[data-td-preset=news][data-bs-theme=dark]{background:#0f0f0f;color:#d8d6d1}html[data-td-preset=terminal]{background:#f4f5f2;color:#1d211f}html[data-td-preset=terminal][data-bs-theme=dark]{background:#050806;color:#c9d2cc}html[data-td-theme-init] *{transition:none!important}[data-td-theme-toggle]>.td-shell-icon--moon{display:none!important}[data-td-theme-toggle]>[hidden]{display:none!important}html[data-bs-theme=dark] [data-td-theme-toggle]>.td-shell-icon--sun{display:none!important}html[data-bs-theme=dark] [data-td-theme-toggle]>.td-shell-icon--moon{display:inline-block!important}[data-td-theme-icon]>.td-shell-icon{display:none!important}html:not([data-td-color-mode=light],[data-td-color-mode=dark]) [data-td-theme-icon]>.td-shell-icon--contrast,html[data-td-color-mode=light] [data-td-theme-icon]>.td-shell-icon--sun,html[data-td-color-mode=dark] [data-td-theme-icon]>.td-shell-icon--moon{display:inline-block!important}</style><script>(function(){var t,n=document.documentElement,s=["paper","slate","github","ink","news","terminal"],o={github:{dark:"#0d1117",darkInk:"#f0f6fc",light:"#ffffff",lightInk:"#1f2328"},ink:{dark:"#1b1730",darkInk:"#e3ddd0",light:"#f3ead7",lightInk:"#241a10"},news:{dark:"#0f0f0f",darkInk:"#d8d6d1",light:"#f0eee8",lightInk:"#161616"},paper:{dark:"#161513",darkInk:"#ece9e3",light:"#f7f6f3",lightInk:"#21201c"},slate:{dark:"#0b1119",darkInk:"#e8eef6",light:"#f1f4f8",lightInk:"#16222e"},terminal:{dark:"#050806",darkInk:"#c9d2cc",light:"#f4f5f2",lightInk:"#1d211f"}},e=null;try{e=localStorage.getItem("td-preset"),e!==null&&s.indexOf(e)<0&&(e=null,localStorage.removeItem("td-preset"))}catch{}if(e&&n.setAttribute("data-td-preset",e),t=o[n.getAttribute("data-td-preset")],!t)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(e){e.setAttribute("data-td-canvas-light",t.light),e.setAttribute("data-td-canvas-dark",t.dark),e.setAttribute("content",t.light)})})()</script><script>(function(){const n="td-color-theme";let e=null;try{e=localStorage.getItem(n),e!==null&&!["light","dark","auto"].includes(e)&&(e=null,localStorage.removeItem(n))}catch{}let t=e||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");t==="auto"&&(t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),document.documentElement.setAttribute("data-bs-theme",t),document.documentElement.setAttribute("data-td-color-mode",e||"auto"),document.querySelectorAll('meta[name="theme-color"]').forEach(function(e){e.setAttribute("content",e.getAttribute("data-td-canvas-"+t))}),document.documentElement.classList.toggle("dark-mode",t==="dark"),document.documentElement.setAttribute("data-theme",t)})()</script><link rel=alternate type=text/markdown href=https://changediff.github.io/2021/02/09/use-kube-sate-metrics-for-service-discovery/index.md><link rel=prev href=/2021/02/28/rpi4b-usb-boot/><link rel=next href=/1970/01/01/hello-world/><meta name=robots content="index, follow"><link rel=icon href=/favicon.ico><link rel=icon href=/favicon-16x16.png type=image/png sizes=16x16><link rel=icon href=/favicon-32x32.png type=image/png sizes=32x32><link rel=apple-touch-icon href=/apple-touch-icon.png><title>利用kube-state-metrics自动生成prometheus的配置文件 | changediff</title><meta name=description content="最近运维的k8s集群的node节点变动频繁，总是要手动更新prometheus配置文件表示很蛋疼。所以研究一下怎么对node节点做service discovery，自动更新监控targets列表。"><link rel=canonical href=https://changediff.github.io/2021/02/09/use-kube-sate-metrics-for-service-discovery/><link rel=alternate hreflang=zh-CN href=https://changediff.github.io/2021/02/09/use-kube-sate-metrics-for-service-discovery/><meta property="og:url" content="https://changediff.github.io/2021/02/09/use-kube-sate-metrics-for-service-discovery/"><meta property="og:site_name" content="changediff"><meta property="og:title" content="利用kube-state-metrics自动生成prometheus的配置文件"><meta property="og:description" content="最近运维的k8s集群的node节点变动频繁，总是要手动更新prometheus配置文件表示很蛋疼。所以研究一下怎么对node节点做service discovery，自动更新监控targets列表。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="article:section" content="blog"><meta property="article:published_time" content="2021-02-09T13:05:00+08:00"><meta property="article:modified_time" content="2021-02-09T13:05:00+08:00"><meta property="article:tag" content="K8s"><meta property="article:tag" content="Kubernetes"><meta property="article:tag" content="Prometheus"><meta property="article:tag" content="Monitoring"><meta itemprop=name content="利用kube-state-metrics自动生成prometheus的配置文件"><meta itemprop=description content="最近运维的k8s集群的node节点变动频繁，总是要手动更新prometheus配置文件表示很蛋疼。所以研究一下怎么对node节点做service discovery，自动更新监控targets列表。"><meta itemprop=datePublished content="2021-02-09T13:05:00+08:00"><meta itemprop=dateModified content="2021-02-09T13:05:00+08:00"><meta itemprop=wordCount content="1535"><meta itemprop=keywords content="K8s,Kubernetes,Prometheus,Monitoring"><meta name=twitter:card content="summary"><meta name=twitter:title content="利用kube-state-metrics自动生成prometheus的配置文件"><meta name=twitter:description content="最近运维的k8s集群的node节点变动频繁，总是要手动更新prometheus配置文件表示很蛋疼。所以研究一下怎么对node节点做service discovery，自动更新监控targets列表。"><link rel=preload href=/css/main.min.feb28f37d052e7dc8a0c1ab2e1addb76b6e1f271884b968587aab61b5b3e409f.css as=style integrity="sha256-/rKPN9BS59yKDBqy4a3bdrbh8nGIS5aFh6q2G1s+QJ8=" crossorigin=anonymous><link href=/css/fontawesome.min.d1b0898e80994c0e0be2e673debfd8c2e5eb8c0b96d55c483e1be19cb01e5d10.css rel=stylesheet integrity="sha256-0bCJjoCZTA4L4uZz3r/YwuXrjAuW1VxIPhvhnLAeXRA=" crossorigin=anonymous><link href=/css/main.min.feb28f37d052e7dc8a0c1ab2e1addb76b6e1f271884b968587aab61b5b3e409f.css rel=stylesheet integrity="sha256-/rKPN9BS59yKDBqy4a3bdrbh8nGIS5aFh6q2G1s+QJ8=" crossorigin=anonymous><script>(function(){var t,n,s,o,e=document.documentElement;e.setAttribute("data-td-shell-no-anim","");try{localStorage.getItem("td-shell-sidebar-collapsed")==="1"&&window.matchMedia("(min-width: 768px)").matches&&e.setAttribute("data-td-shell-sidebar","collapsed"),s=parseInt(localStorage.getItem("td-shell-sidebar-w"),10),s>0&&e.style.setProperty("--td-shell-sidebar-w",s+"px"),localStorage.getItem("td-shell-toc-collapsed")==="1"&&window.matchMedia("(min-width: 1200px)").matches&&e.setAttribute("data-td-shell-toc","collapsed"),t=localStorage.getItem("td-blog-index"),(t==="cards"||t==="list"||t==="table"||t==="gallery")&&e.setAttribute("data-td-blog-index",t),sessionStorage.getItem("td-kbd-zen")==="1"&&e.setAttribute("data-td-kbd-zen",""),n=localStorage.getItem("td-shell-article-w"),o=/^\d+$/.test(n||"")?parseInt(n,10):0,(n==="none"||o>=600)&&(e.setAttribute("data-td-shell-article-w",""),e.style.setProperty("--td-shell-article-w",n==="none"?"none":o+"px"))}catch{}})()</script></head><body class="td-page td-blog td-shell-chrome td-shell-chrome--navbar"><a class="td-skip-link d-print-none" href=#td-main-content>跳转到主要内容</a><header class="td-site-header d-print-none" data-td-header><div class=td-site-container><nav class=td-site-nav aria-label=主导航><a href=/ class=td-nav-brand data-td-navbar-route aria-label="changediff — 首页"><img src=/icons/logo.svg alt class=td-nav-logo width=22 height=22>
+<span class=td-nav-title>changediff</span></a><div class="td-nav-links td-nav-menu-zone"><a class="nav-link active" href=/blog/ data-td-navbar-level=0 data-td-navbar-kind=link data-td-navbar-route aria-label=博客 title=博客 data-td-navbar-region=desktop data-td-navbar-label=博客 data-td-navbar-icon=true data-td-navbar-external=false><i class="fa-solid fa-pen-nib" aria-hidden=true></i>
+<span class=td-navbar-entry__label>博客</span></a>
+<a class=nav-link href=/notes/ data-td-navbar-level=0 data-td-navbar-kind=link data-td-navbar-route aria-label=笔记 title=笔记 data-td-navbar-region=desktop data-td-navbar-label=笔记 data-td-navbar-icon=true data-td-navbar-external=false><i class="fa-solid fa-note-sticky" aria-hidden=true></i>
+<span class=td-navbar-entry__label>笔记</span></a>
+<a class=nav-link href=/wiki/ data-td-navbar-level=0 data-td-navbar-kind=link data-td-navbar-route aria-label=知识库 title=知识库 data-td-navbar-region=desktop data-td-navbar-label=知识库 data-td-navbar-icon=true data-td-navbar-external=false><i class="fa-solid fa-book-open" aria-hidden=true></i>
+<span class=td-navbar-entry__label>知识库</span></a><div class=td-nav-menu data-td-navbar-menu><a class="nav-link td-nav-menu__parent-link" href=/tags/ data-td-navbar-level=0 data-td-navbar-kind=link data-td-navbar-route aria-label=标签 title=标签 data-td-navbar-region=desktop data-td-navbar-label=标签 data-td-navbar-icon=true data-td-navbar-external=false aria-controls=td-navbar-desktop-%E6%A0%87%E7%AD%BE-3 aria-expanded=false><i class="fa-solid fa-link" aria-hidden=true></i>
+<span class=td-navbar-entry__label>标签</span></a><div class="td-nav-menu__panel td-nav-menu__panel--taxonomy" id=td-navbar-desktop-%E6%A0%87%E7%AD%BE-3 data-td-navbar-panel hidden><div class=td-navbar-taxonomy-tags data-td-taxonomy=tags><a class=td-navbar-taxonomy-tag href=/tags/linux/><span class=td-navbar-taxonomy-tag__name>Linux</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=6>6</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/docker/><span class=td-navbar-taxonomy-tag__name>Docker</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=2>2</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/hexo/><span class=td-navbar-taxonomy-tag__name>Hexo</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=2>2</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/macos/><span class=td-navbar-taxonomy-tag__name>macOS</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=2>2</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/wsl/><span class=td-navbar-taxonomy-tag__name>WSL</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=2>2</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E9%9D%A2%E8%AF%95/><span class=td-navbar-taxonomy-tag__name>面试</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=2>2</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/ai/><span class=td-navbar-taxonomy-tag__name>AI</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/algorithm/><span class=td-navbar-taxonomy-tag__name>Algorithm</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/ansible/><span class=td-navbar-taxonomy-tag__name>Ansible</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/apt/><span class=td-navbar-taxonomy-tag__name>Apt</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/centos/><span class=td-navbar-taxonomy-tag__name>CentOS</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/certbot/><span class=td-navbar-taxonomy-tag__name>Certbot</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/cidr/><span class=td-navbar-taxonomy-tag__name>Cidr</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/clockonscreen/><span class=td-navbar-taxonomy-tag__name>ClockOnScreen</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/cygwin/><span class=td-navbar-taxonomy-tag__name>Cygwin</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/debian/><span class=td-navbar-taxonomy-tag__name>Debian</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/devicemapper/><span class=td-navbar-taxonomy-tag__name>Devicemapper</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/dnsmasq/><span class=td-navbar-taxonomy-tag__name>Dnsmasq</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/epub/><span class=td-navbar-taxonomy-tag__name>Epub</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/etcd/><span class=td-navbar-taxonomy-tag__name>Etcd</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/github-pages/><span class=td-navbar-taxonomy-tag__name>GitHub Pages</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/iptables/><span class=td-navbar-taxonomy-tag__name>Iptables</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/k8s/><span class=td-navbar-taxonomy-tag__name>K8s</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/kernel-space/><span class=td-navbar-taxonomy-tag__name>Kernel-Space</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/kindle/><span class=td-navbar-taxonomy-tag__name>Kindle</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/kubernetes/><span class=td-navbar-taxonomy-tag__name>Kubernetes</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/load-test/><span class=td-navbar-taxonomy-tag__name>Load Test</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/mfa/><span class=td-navbar-taxonomy-tag__name>MFA</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/mobi/><span class=td-navbar-taxonomy-tag__name>Mobi</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/monitoring/><span class=td-navbar-taxonomy-tag__name>Monitoring</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/nginx/><span class=td-navbar-taxonomy-tag__name>Nginx</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/openclaw/><span class=td-navbar-taxonomy-tag__name>OpenClaw</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/openresty/><span class=td-navbar-taxonomy-tag__name>Openresty</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/overlay2/><span class=td-navbar-taxonomy-tag__name>Overlay2</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/prometheus/><span class=td-navbar-taxonomy-tag__name>Prometheus</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/rpi/><span class=td-navbar-taxonomy-tag__name>Rpi</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/rpm/><span class=td-navbar-taxonomy-tag__name>Rpm</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/runcatneo/><span class=td-navbar-taxonomy-tag__name>RunCatNeo</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/shell/><span class=td-navbar-taxonomy-tag__name>Shell</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/ssh/><span class=td-navbar-taxonomy-tag__name>SSH</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/tailscale/><span class=td-navbar-taxonomy-tag__name>Tailscale</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/union-filesystem/><span class=td-navbar-taxonomy-tag__name>Union Filesystem</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/user-space/><span class=td-navbar-taxonomy-tag__name>User-Space</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/windows/><span class=td-navbar-taxonomy-tag__name>Windows</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/wireguard/><span class=td-navbar-taxonomy-tag__name>WireGuard</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/zcode/><span class=td-navbar-taxonomy-tag__name>ZCode</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E5%85%AB%E8%82%A1%E6%96%87/><span class=td-navbar-taxonomy-tag__name>八股文</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E5%8D%9A%E5%AE%A2/><span class=td-navbar-taxonomy-tag__name>博客</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E5%AE%89%E5%85%A8/><span class=td-navbar-taxonomy-tag__name>安全</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E5%B1%80%E5%9F%9F%E7%BD%91/><span class=td-navbar-taxonomy-tag__name>局域网</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E5%B7%A5%E5%85%B7/><span class=td-navbar-taxonomy-tag__name>工具</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E6%8E%92%E5%BA%8F/><span class=td-navbar-taxonomy-tag__name>排序</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E6%95%88%E7%8E%87/><span class=td-navbar-taxonomy-tag__name>效率</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E6%97%A5%E5%B8%B8%E6%8A%98%E8%85%BE/><span class=td-navbar-taxonomy-tag__name>日常折腾</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E6%A0%91%E8%8E%93%E6%B4%BE/><span class=td-navbar-taxonomy-tag__name>树莓派</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E7%BB%8F%E9%AA%8C%E6%80%BB%E7%BB%93/><span class=td-navbar-taxonomy-tag__name>经验总结</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E7%BD%91%E7%BB%9C/><span class=td-navbar-taxonomy-tag__name>网络</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/><span class=td-navbar-taxonomy-tag__name>计算机网络</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E9%95%9C%E5%83%8F%E6%BA%90/><span class=td-navbar-taxonomy-tag__name>镜像源</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span></a></div></div></div><a class=nav-link href=/more/ data-td-navbar-level=0 data-td-navbar-kind=link data-td-navbar-route aria-label=关于 title=关于 data-td-navbar-region=desktop data-td-navbar-label=关于 data-td-navbar-icon=true data-td-navbar-external=false><i class="fa-solid fa-user" aria-hidden=true></i>
+<span class=td-navbar-entry__label>关于</span></a><div class=td-nav-overflow data-td-nav-overflow hidden><button type=button class=td-nav-overflow__trigger data-td-nav-overflow-toggle aria-haspopup=true aria-expanded=false aria-controls=td-nav-overflow-panel title=更多导航 aria-label=更多导航><i class="td-shell-icon td-shell-icon--ellipsis fa-solid fa-ellipsis" aria-hidden=true></i></button><div class="td-nav-menu__panel td-nav-overflow__panel" id=td-nav-overflow-panel data-td-nav-overflow-panel hidden></div></div></div><div class="td-nav-links td-nav-util-zone"><button type=button class=td-nav-search-box data-td-shell-search-open title=搜索… aria-label=搜索… aria-controls=td-shell-search aria-expanded=false><i class="td-shell-icon td-shell-icon--search fa-solid fa-magnifying-glass" aria-hidden=true></i><span class=td-nav-search-box__hint>搜索…</span>
+<kbd class=td-nav-search-box__kbd aria-hidden=true>/</kbd></button><div class="td-appearance td-nav-appearance" data-td-appearance><button type=button class="td-appearance__trigger td-nav-util" data-td-appearance-trigger aria-haspopup=dialog aria-expanded=false aria-controls=td-appearance-navbar title=外观 aria-label=外观><span class=td-appearance__icon data-td-theme-icon><i class="td-shell-icon td-shell-icon--sun fa-solid fa-sun" aria-hidden=true></i><i class="td-shell-icon td-shell-icon--moon fa-solid fa-moon" aria-hidden=true></i><i class="td-shell-icon td-shell-icon--contrast fa-solid fa-circle-half-stroke" aria-hidden=true></i></span></button>
+<dialog class="td-appearance__panel td-appearance__panel--wide" id=td-appearance-navbar aria-label=外观><div class=td-appearance__head><span class=td-appearance__title aria-hidden=true>外观</span>
+<button type=button class=td-appearance__close data-td-appearance-close title=关闭外观设置 aria-label=关闭外观设置><i class="td-shell-icon td-shell-icon--x fa-solid fa-xmark" aria-hidden=true></i></button></div><fieldset class=td-appearance__group data-td-page-shortcut aria-keyshortcuts=T><legend class=td-appearance__legend>风格 <span class=td-appearance__key aria-hidden=true>(T)</span></legend><div class="td-appearance__presets td-appearance__presets--3"><label class=td-appearance__preset title=默认><input class=td-appearance__input type=radio name=td-preset-navbar value=paper data-td-preset-value=paper data-td-canvas-light=#f7f6f3 data-td-canvas-dark=#161513 checked>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--paper" aria-hidden=true><i class="td-shell-icon td-shell-icon--file-lines fa-solid fa-file-lines" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Paper</span><span class=visually-hidden> (默认)</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-navbar value=slate data-td-preset-value=slate data-td-canvas-light=#f1f4f8 data-td-canvas-dark=#0b1119>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--slate" aria-hidden=true><i class="td-shell-icon td-shell-icon--layers fa-solid fa-layer-group" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Slate</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-navbar value=github data-td-preset-value=github data-td-canvas-light=#ffffff data-td-canvas-dark=#0d1117>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--github" aria-hidden=true><i class="td-shell-icon td-shell-icon--github fa-brands fa-github" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>GitHub</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-navbar value=ink data-td-preset-value=ink data-td-canvas-light=#f3ead7 data-td-canvas-dark=#1b1730>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--ink" aria-hidden=true><i class="td-shell-icon td-shell-icon--pen-nib fa-solid fa-pen-nib" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Ink</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-navbar value=news data-td-preset-value=news data-td-canvas-light=#f0eee8 data-td-canvas-dark=#0f0f0f>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--news" aria-hidden=true><i class="td-shell-icon td-shell-icon--newspaper fa-solid fa-newspaper" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>News</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-navbar value=terminal data-td-preset-value=terminal data-td-canvas-light=#f4f5f2 data-td-canvas-dark=#050806>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--terminal" aria-hidden=true><i class="td-shell-icon td-shell-icon--terminal fa-solid fa-terminal" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Terminal</span></span></span></label></div></fieldset><fieldset class=td-appearance__group data-td-page-shortcut aria-keyshortcuts=Y><legend class=td-appearance__legend>明暗 <span class=td-appearance__key aria-hidden=true>(Y)</span></legend><div class=td-appearance__modes><label class=td-appearance__mode><input class=td-appearance__input type=radio name=td-mode-navbar value=light data-bs-theme-value=light>
+<span class=td-appearance__segment><i class="td-shell-icon td-shell-icon--sun fa-solid fa-sun" aria-hidden=true></i><span>浅色</span>
+</span></label><label class=td-appearance__mode><input class=td-appearance__input type=radio name=td-mode-navbar value=dark data-bs-theme-value=dark>
+<span class=td-appearance__segment><i class="td-shell-icon td-shell-icon--moon fa-solid fa-moon" aria-hidden=true></i><span>深色</span>
+</span></label><label class=td-appearance__mode><input class=td-appearance__input type=radio name=td-mode-navbar value=auto data-bs-theme-value=auto checked>
+<span class=td-appearance__segment><i class="td-shell-icon td-shell-icon--contrast fa-solid fa-circle-half-stroke" aria-hidden=true></i><span>系统</span></span></label></div></fieldset><p class=td-appearance__note data-td-appearance-note hidden>浏览器未保存设置，此选择仅在当前页面有效。</p></dialog></div><a href=https://github.com/changediff/blog class=td-nav-github target=_blank rel="noopener noreferrer" title=GitHub aria-label=GitHub><i class="td-shell-icon td-shell-icon--github fa-brands fa-github" aria-hidden=true></i></a><button class="td-nav-util td-site-nav__menu-toggle" type=button data-td-shell-drawer-open title=打开导航 aria-label=打开导航 aria-controls=td-shell-sidebar aria-expanded=false><i class="td-shell-icon td-shell-icon--menu fa-solid fa-bars" aria-hidden=true></i></button></div></nav></div></header><div class="container-fluid td-outer"><div class="td-main td-shell-layout td-shell-layout--w-normal" style=--td-shell-sidebar-min:220px;--td-shell-sidebar-max:480px><aside id=td-shell-sidebar class="td-shell-sidebar d-print-none"><div class=td-shell-sidebar__panel><div class=td-shell-sidebar__header><div class=td-shell-sidebar__brand-row><a class=td-shell-sidebar__brand href=/ aria-label="changediff — 首页"><img src=/icons/logo.svg alt width=20 height=20>
+<span class=td-shell-wordmark>changediff</span>
+</a><button type=button class="td-shell-iconbtn td-shell-sidebar__search" data-td-shell-search-open title=搜索… aria-label=搜索… aria-controls=td-shell-search aria-expanded=false><i class="td-shell-icon td-shell-icon--search fa-solid fa-magnifying-glass" aria-hidden=true></i></button>
+<button type=button class="td-shell-iconbtn td-shell-sidebar__collapse" data-td-shell-sidebar-toggle title=收起侧栏 aria-label=收起侧栏><i class="td-shell-icon td-shell-icon--panel-left fa-solid fa-table-columns" aria-hidden=true></i></button></div><div class="td-shell-sidebar__header-row td-shell-sidebar__header-row--drawer-only"><button type=button class="td-shell-search-btn td-shell-search-btn--drawer" data-td-shell-search-open aria-controls=td-shell-search aria-expanded=false>
+<i class="td-shell-icon td-shell-icon--search fa-solid fa-magnifying-glass" aria-hidden=true></i>
+<span class=td-shell-search-btn__label>搜索…</span>
+<span class=td-shell-search-btn__keys aria-hidden=true><kbd>/</kbd></span>
+</button>
+<button type=button class="td-shell-iconbtn td-shell-sidebar__close" data-td-shell-drawer-close aria-label=关闭导航 aria-controls=td-shell-sidebar><i class="td-shell-icon td-shell-icon--x fa-solid fa-xmark" aria-hidden=true></i></button></div><div class=td-shell-root><button type=button class=td-shell-root__trigger data-td-shell-root-toggle aria-haspopup=true aria-expanded=false aria-label="博客 · 选择栏目">
+<span class=td-shell-root__icon><i class="fa-solid fa-pen-nib" aria-hidden=true></i></span>
+<span class=td-shell-root__title>博客</span>
+<i class="td-shell-icon td-shell-icon--chevrons-up-down fa-solid fa-sort" aria-hidden=true></i></button><div class=td-shell-root__pop hidden><a class="td-shell-root__item td-is-active" href=/blog/ aria-current=page><span class=td-shell-root__icon><i class="fa-solid fa-pen-nib" aria-hidden=true></i></span>
+<span class=td-shell-root__meta><span class=td-shell-root__item-title>博客</span>
+<span class=td-shell-root__item-desc>技术、运维、折腾与生活，从 2022 年写到现在</span>
+</span><span class=td-shell-root__check><i class="td-shell-icon td-shell-icon--check fa-solid fa-check" aria-hidden=true></i></span>
+</a><a class=td-shell-root__item href=/notes/><span class=td-shell-root__icon><i class="fa-solid fa-note-sticky" aria-hidden=true></i></span>
+<span class=td-shell-root__meta><span class=td-shell-root__item-title>笔记</span>
+<span class=td-shell-root__item-desc>好记性不如烂笔头：HTTPS、负载均衡、Linux 与 macOS 的零散记录</span>
+</span><span class="td-shell-root__check td-is-hidden"><i class="td-shell-icon td-shell-icon--check fa-solid fa-check" aria-hidden=true></i></span>
+</a><a class=td-shell-root__item href=/more/><span class=td-shell-root__icon><i class="fa-solid fa-user" aria-hidden=true></i></span>
+<span class=td-shell-root__meta><span class=td-shell-root__item-title>关于我</span>
+<span class=td-shell-root__item-desc>运维工程师@杭州，记录技术、折腾与生活</span>
+</span><span class="td-shell-root__check td-is-hidden"><i class="td-shell-icon td-shell-icon--check fa-solid fa-check" aria-hidden=true></i></span>
+</a><a class=td-shell-root__item href=/wiki/><span class=td-shell-root__icon><i class="fa-solid fa-book-open" aria-hidden=true></i></span>
+<span class=td-shell-root__meta><span class=td-shell-root__item-title>知识库</span>
+<span class=td-shell-root__item-desc>按主题整理的系统知识与命令笔记</span>
+</span><span class="td-shell-root__check td-is-hidden"><i class="td-shell-icon td-shell-icon--check fa-solid fa-check" aria-hidden=true></i></span></a></div></div></div><div class=td-shell-sidebar__viewport data-td-shell-sidebar-scroll><div id=td-sidebar-menu class=td-shell-tree-wrap><nav class=td-shell-tree id=td-section-nav aria-label=章节导航 data-td-sidebar-icon-policy=groups data-td-sidebar-root-id=/blog/><ul class="td-shell-tree__list td-shell-tree__list--0"><li class="td-shell-tree__item td-has-child td-active-path td-shell-tree__item--root" id=m-blog-li><div class="td-shell-tree__row td-shell-tree__row--root"><a href=/blog/ title=博客 class=td-shell-tree__link id=m-blog><i class="fa-solid fa-pen-nib" aria-hidden=true></i><span>博客</span></a></div><div id=m-blog-children class="td-shell-tree__children td-shell-tree__children--static"><div class=td-shell-tree__children-inner><ul class="td-shell-tree__list td-shell-tree__list--1"><li class="td-shell-tree__item td-leaf" id=m-20260921zcode-internal-mirror-li><div class=td-shell-tree__row><a href=/2026/09/21/zcode-internal-mirror/ title="自建 ZCode 内部 mirror：mirrors.changediff.top 与 apt 源落地记录" class=td-shell-tree__link id=m-20260921zcode-internal-mirror><span>自建 ZCode 内部 mirror：mirrors.changediff.top 与 apt 源落地记录</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20260901macos-weekend-tools-li><div class=td-shell-tree__row><a href=/2026/09/01/macos-weekend-tools/ title="周末做了两个 macOS 小工具：桌面悬浮时钟 & 菜单栏双猫" class=td-shell-tree__link id=m-20260901macos-weekend-tools><span>周末做了两个 macOS 小工具：桌面悬浮时钟 & 菜单栏双猫</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20260311openclaw-xiaolongxia-incident-li><div class=td-shell-tree__row><a href=/2026/03/11/openclaw-xiaolongxia-incident/ title=一次小龙虾事件带来的教训 class=td-shell-tree__link id=m-20260311openclaw-xiaolongxia-incident><span>一次小龙虾事件带来的教训</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20260308tailscale-peer-relays-ga-li><div class=td-shell-tree__row><a href=/2026/03/08/tailscale-peer-relays-ga/ title="【翻译】Tailscale Peer Relays 正式发布" class=td-shell-tree__link id=m-20260308tailscale-peer-relays-ga><span>【翻译】Tailscale Peer Relays 正式发布</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20260307ssh-key-mfa-debian-li><div class=td-shell-tree__row><a href=/2026/03/07/ssh-key-mfa-debian/ title="Debian SSH 配置密钥 + MFA 双重认证指南" class=td-shell-tree__link id=m-20260307ssh-key-mfa-debian><span>Debian SSH 配置密钥 + MFA 双重认证指南</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20260307blog-management-thoughts-li><div class=td-shell-tree__row><a href=/2026/03/07/blog-management-thoughts/ title=博客维护与管理心得 class=td-shell-tree__link id=m-20260307blog-management-thoughts><span>博客维护与管理心得</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20230814upstream-timecost-simulate-with-openresty-li><div class=td-shell-tree__row><a href=/2023/08/14/upstream-timecost-simulate-with-openresty/ title=压测中使用openresty作为upstream来业务耗时 class=td-shell-tree__link id=m-20230814upstream-timecost-simulate-with-openresty><span>压测中使用openresty作为upstream来业务耗时</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20230415rpi-airplay-li><div class=td-shell-tree__row><a href=/2023/04/15/rpi-airplay/ title=树莓派Airplay将有线音箱变成WiFi音箱 class=td-shell-tree__link id=m-20230415rpi-airplay><span>树莓派Airplay将有线音箱变成WiFi音箱</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20230319etcd-ops-li><div class=td-shell-tree__row><a href=/2023/03/19/etcd-ops/ title=etcd运维踩坑记录 class=td-shell-tree__link id=m-20230319etcd-ops><span>etcd运维踩坑记录</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20221031kindle-howto-li><div class=td-shell-tree__row><a href=/2022/10/31/kindle-howto/ title=Kindle使用笔记 class=td-shell-tree__link id=m-20221031kindle-howto><span>Kindle使用笔记</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20221006windows-work-env-setup-li><div class=td-shell-tree__row><a href=/2022/10/06/windows-work-env-setup/ title=Windows10(2009)工作环境配置 class=td-shell-tree__link id=m-20221006windows-work-env-setup><span>Windows10(2009)工作环境配置</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220920dnsmasq-in-docker-li><div class=td-shell-tree__row><a href=/2022/09/20/dnsmasq-in-docker/ title=dnsmasq容器部署折腾 class=td-shell-tree__link id=m-20220920dnsmasq-in-docker><span>dnsmasq容器部署折腾</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220825notes-on-wsl-li><div class=td-shell-tree__row><a href=/2022/08/25/notes-on-wsl/ title=Windows上的shell环境折腾笔记 class=td-shell-tree__link id=m-20220825notes-on-wsl><span>Windows上的shell环境折腾笔记</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220817cidr-li><div class=td-shell-tree__row><a href=/2022/08/17/cidr/ title=cidr网段划分笔记 class=td-shell-tree__link id=m-20220817cidr><span>cidr网段划分笔记</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220803algorithm-interview-li><div class=td-shell-tree__row><a href=/2022/08/03/algorithm-interview/ title=算法复杂度计算 class=td-shell-tree__link id=m-20220803algorithm-interview><span>算法复杂度计算</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220803what-is-overlay2-li><div class=td-shell-tree__row><a href=/2022/08/03/what-is-overlay2/ title=overlay2笔记 class=td-shell-tree__link id=m-20220803what-is-overlay2><span>overlay2笔记</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220621user-space-kernel-space-li><div class=td-shell-tree__row><a href=/2022/06/21/user-space-kernel-space/ title=理解用户空间与内核空间 class=td-shell-tree__link id=m-20220621user-space-kernel-space><span>理解用户空间与内核空间</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220518uninstall-wuying-li><div class=td-shell-tree__row><a href=/2022/05/18/uninstall-wuying/ title=卸载无影云桌面以及相关插件 class=td-shell-tree__link id=m-20220518uninstall-wuying><span>卸载无影云桌面以及相关插件</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220516learning-network-li><div class=td-shell-tree__row><a href=/2022/05/16/learning-network/ title=计算机网络学习笔记 class=td-shell-tree__link id=m-20220516learning-network><span>计算机网络学习笔记</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220509migrate-my-blog-to-github-pages-with-hexo-li><div class=td-shell-tree__row><a href=/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/ title="使用hexo将博客迁移到GitHub Pages" class=td-shell-tree__link id=m-20220509migrate-my-blog-to-github-pages-with-hexo><span>使用hexo将博客迁移到GitHub Pages</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220506iptables-howto-li><div class=td-shell-tree__row><a href=/2022/05/06/iptables-howto/ title=iptables入门笔记 class=td-shell-tree__link id=m-20220506iptables-howto><span>iptables入门笔记</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220417rpm-backports-li><div class=td-shell-tree__row><a href=/2022/04/17/rpm-backports/ title=CentOS7升级systemd版本到416.1 class=td-shell-tree__link id=m-20220417rpm-backports><span>CentOS7升级systemd版本到416.1</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20210228rpi4b-usb-boot-li><div class=td-shell-tree__row><a href=/2021/02/28/rpi4b-usb-boot/ title=从外接USB设备启动树莓派4b class=td-shell-tree__link id=m-20210228rpi4b-usb-boot><span>从外接USB设备启动树莓派4b</span></a></div></li><li class="td-shell-tree__item td-leaf td-active-path" id=m-20210209use-kube-sate-metrics-for-service-discovery-li><div class="td-shell-tree__row td-shell-active"><a href=/2021/02/09/use-kube-sate-metrics-for-service-discovery/ aria-current=page title=利用kube-state-metrics自动生成prometheus的配置文件 class="td-shell-tree__link active" id=m-20210209use-kube-sate-metrics-for-service-discovery><span>利用kube-state-metrics自动生成prometheus的配置文件</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-19700101hello-world-li><div class=td-shell-tree__row><a href=/1970/01/01/hello-world/ title="Hello World" class=td-shell-tree__link id=m-19700101hello-world><span>Hello World</span></a></div></li></ul></div></div></li></ul></nav></div><div class=td-shell-sidebar__aside data-td-shell-aside-slot hidden></div></div><div class=td-shell-sidebar__resizer data-td-shell-resizer aria-hidden=true></div></div></aside><div class="td-shell-drawer-backdrop d-md-none d-print-none" data-td-shell-drawer-close></div><div class="td-shell-float d-print-none"><button type=button class=td-shell-iconbtn data-td-shell-sidebar-toggle title=展开侧栏 aria-label=展开侧栏><i class="td-shell-icon td-shell-icon--panel-left fa-solid fa-table-columns" aria-hidden=true></i></button></div><main id=td-main-content class=td-shell-main tabindex=-1><article class=td-shell-article><div class="td-shell-topline td-shell-topline--actions-only"><span class=td-shell-topline__spacer></span><div class="td-page-actions d-print-none" data-td-page-actions data-td-page-context data-td-t-copied="已复制 Markdown" data-td-t-copy-error="无法复制 Markdown"><div class=td-page-actions__group><button type=button class=td-page-actions__primary data-td-action=copy_markdown data-td-url=/2021/02/09/use-kube-sate-metrics-for-service-discovery/index.md title="复制 Markdown" aria-label="复制 Markdown">
+<span class=td-page-actions__icon><i class="td-shell-icon td-shell-icon--copy fa-regular fa-copy" aria-hidden=true></i></span>
+<span class="td-page-actions__icon td-page-actions__icon--done"><i class="td-shell-icon td-shell-icon--check fa-solid fa-check" aria-hidden=true></i></span>
+</button>
+<button type=button class=td-page-actions__toggle data-td-page-actions-toggle aria-expanded=false aria-controls=td-page-actions-menu title=操作 aria-label=操作><i class="td-shell-icon td-shell-icon--chevron-down fa-solid fa-angle-down" aria-hidden=true></i></button></div><ul class=td-page-actions__menu id=td-page-actions-menu data-td-page-actions-menu aria-label=操作><li><button type=button class=td-page-actions__item data-td-action=copy_markdown data-td-url=/2021/02/09/use-kube-sate-metrics-for-service-discovery/index.md>
+<i class="fa-regular fa-copy" aria-hidden=true></i><span>复制 Markdown</span></button></li><li><a class=td-page-actions__item data-td-action=view_markdown href=/2021/02/09/use-kube-sate-metrics-for-service-discovery/index.md target=_blank rel=noopener><i class="fa-brands fa-markdown" aria-hidden=true></i><span>查看 Markdown 源码</span></a></li><li><a class=td-page-actions__item data-td-action=view_history href=https://github.com/changediff/blog/commits/main/content/blog/use-kube-sate-metrics-for-service-discovery.md target=_blank rel=noopener><i class="fa-solid fa-clock-rotate-left" aria-hidden=true></i><span>查看编辑历史</span></a></li><li class=td-page-actions__separator role=separator></li><li><a class=td-page-actions__item data-td-action=edit_page href=https://github.com/changediff/blog/edit/main/content/blog/use-kube-sate-metrics-for-service-discovery.md target=_blank rel=noopener><i class="fa-solid fa-pencil" aria-hidden=true></i><span>编辑当前页面</span></a></li><li><a class=td-page-actions__item data-td-action=create_child_page href="https://github.com/changediff/blog/new/main/content/blog?filename=change-me.md&amp;value=---%0Atitle%3A+%22Long+Page+Title%22%0AlinkTitle%3A+%22Short+Nav+Title%22%0Aweight%3A+100%0Adescription%3A+%3E-%0A+++++Page+description+for+heading+and+indexes.%0A---%0A%0A%23%23+Heading%0A%0AEdit+this+template+to+create+your+new+page.%0A%0A%2A+Give+it+a+good+name%2C+ending+in+%60.md%60+-+e.g.+%60get-started.md%60%0A%2A+Edit+the+%22front+matter%22+section+at+the+top+of+the+page+%28weight+controls+how+its+ordered+amongst+other+pages+in+the+same+directory%3B+lowest+number+first%29.%0A%2A+Add+a+good+commit+message+at+the+bottom+of+the+page+%28%3C80+characters%3B+use+the+extended+description+field+for+more+detail%29.%0A%2A+Create+a+new+branch+so+you+can+preview+your+new+file+and+request+a+review+via+Pull+Request.%0A" target=_blank rel=noopener><i class="fa-solid fa-file-circle-plus" aria-hidden=true></i><span>添加子页面</span></a></li><li><a class=td-page-actions__item data-td-action=create_issue href="https://github.com/changediff/blog/issues/new?title=%E5%88%A9%E7%94%A8kube-state-metrics%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90prometheus%E7%9A%84%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6" target=_blank rel=noopener><i class="fa-solid fa-circle-question" aria-hidden=true></i><span>提交文档议题</span></a></li><li><a class=td-page-actions__item data-td-action=print_section href=/_print/blog/><i class="fa-solid fa-print" aria-hidden=true></i><span>打印完整章节</span></a></li></ul><span class=visually-hidden role=status aria-live=polite aria-atomic=true data-td-page-context-status></span></div></div><div class=td-content><div class=td-page-heading><h1>利用kube-state-metrics自动生成prometheus的配置文件</h1></div><div class=td-article-info><time class=td-article-info__date datetime=2021-02-09>2021-02-09</time> <span class=td-article-info__sep aria-hidden=true>&#183;</span> 发布于 <a class=td-article-info__section href=/blog/>博客</a></div><header class=td-article-meta><div class="taxonomy td-taxonomy-terms-article taxo-categories" role=group aria-label=分类><ul class=td-taxonomy-terms><li><a class="td-badge td-badge--solid" href=https://changediff.github.io/categories/%E8%BF%90%E7%BB%B4/><i class="fa-solid fa-folder" aria-hidden=true></i>运维</a></li></ul></div><div class="taxonomy td-taxonomy-terms-article taxo-tags" role=group aria-label=标签><ul class=td-taxonomy-terms><li><a class="td-badge td-badge--solid" href=https://changediff.github.io/tags/k8s/><i class="fa-solid fa-tag" aria-hidden=true></i>K8s</a></li><li><a class="td-badge td-badge--solid" href=https://changediff.github.io/tags/kubernetes/><i class="fa-solid fa-tag" aria-hidden=true></i>Kubernetes</a></li><li><a class="td-badge td-badge--solid" href=https://changediff.github.io/tags/prometheus/><i class="fa-solid fa-tag" aria-hidden=true></i>Prometheus</a></li><li><a class="td-badge td-badge--solid" href=https://changediff.github.io/tags/monitoring/><i class="fa-solid fa-tag" aria-hidden=true></i>Monitoring</a></li></ul></div></header><p>最近运维的k8s集群的node节点变动频繁，总是要手动更新prometheus配置文件表示很蛋疼。所以研究一下怎么对node节点做service discovery，自动更新监控targets列表。</p><h2 id=先看看已有的配置维护方案>先看看已有的配置维护方案<a class=td-heading-self-link href=#%e5%85%88%e7%9c%8b%e7%9c%8b%e5%b7%b2%e6%9c%89%e7%9a%84%e9%85%8d%e7%bd%ae%e7%bb%b4%e6%8a%a4%e6%96%b9%e6%a1%88 aria-label=链接到此标题></a></h2><p>prometheus的配置通过<a href=https://prometheus.io/docs/prometheus/latest/configuration/configuration/#file_sd_config>file_sd_config</a>实现动态加载，用Python脚本访问每个集群的apiserver获取node节点然后生成对应的json配置文件。</p><p>这个方案可以拿来直接用的，不过配置起来不够灵活。我不想在脚本里面维护各个集群的认证方式，只想安安静静的更新prometheus自己的配置。pass</p><h2 id=再看看prometheus官方提供的方案>再看看prometheus官方提供的方案<a class=td-heading-self-link href=#%e5%86%8d%e7%9c%8b%e7%9c%8bprometheus%e5%ae%98%e6%96%b9%e6%8f%90%e4%be%9b%e7%9a%84%e6%96%b9%e6%a1%88 aria-label=链接到此标题></a></h2><p>prometheus提供了<a href=https://prometheus.io/docs/prometheus/latest/configuration/configuration/#kubernetes_sd_config>kubernetes_sd_config</a>，可以在prometheus.yml中配置好集群的认证方式，这样prometheus会定期去各个apiserver获取需要监控的node列表。在测试环境折腾了半天，发现这种方式对于部署在内部的prometheus配置起来很友好，然后如果是多个集群共用一个prometheus的话认证证书维护起来比较麻烦且容易出现集群认证配置更新了，prometheus中的配置没更新的尴尬情况。虽说集群的认证更新不会很频繁，但是每次更新就得重启prometheus也是不方便。</p><p>所以这种的确是最优雅的方案，也被pass了。</p><h2 id=我的方案>我的方案<a class=td-heading-self-link href=#%e6%88%91%e7%9a%84%e6%96%b9%e6%a1%88 aria-label=链接到此标题></a></h2><p>最后在研究promethes的各个监控项目的时候，发现了kubernetes官方提供了详细的node节点监控：<a href=https://github.com/kubernetes/kube-state-metrics/blob/master/docs/node-metrics.md>kube-state-metrics</a>，这些监控配置同样可以通过file_sd_config动态加载。于是有了以下方案：</p><blockquote><p>人工维护kube-state-metrics的配置<code>groups/kube-state-metrics/*.json</code>，使用定时执行的脚本通过获取localhost的prometheus监控数据来更新node列表</p></blockquote><h3 id=prometheus部署>prometheus部署<a class=td-heading-self-link href=#prometheus%e9%83%a8%e7%bd%b2 aria-label=链接到此标题></a></h3><ul><li>prometheus.yaml中必备配置：</li></ul><div class="td-code td-code--untitled" id=td-code-1f1f66c0-fence-0 data-td-code data-td-code-auto-id data-td-language data-td-line-count=79><div class="td-code__utilities td-code__utilities--compact"><button class=td-code__copy type=button hidden data-td-code-copy data-td-code-target=td-code-1f1f66c0-fence-0 data-td-copy-mode=all data-td-label-copy=复制代码 data-td-label-copied=已复制 data-td-label-error=复制失败 aria-label=复制代码 title=复制代码>
+<i class="fa-regular fa-copy" aria-hidden=true></i></button></div><div class=td-code__viewport id=td-code-1f1f66c0-fence-0-viewport data-td-code-viewport><pre tabindex=0><code># my global config
+global:
+  scrape_interval:     60s # Set the scrape interval to every 15 seconds. Default is every 1 minute.
+  evaluation_interval: 15s # Evaluate rules every 15 seconds. The default is every 1 minute.
+  scrape_timeout: 60s
+  # scrape_timeout is set to the global default (10s).
 
-<head>
-  <meta name="generator" content="Hexo 6.3.0">
-  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.19.0">
-  <meta charset="utf-8">
-  
+  # Attach these labels to any time series or alerts when communicating with
+  # external systems (federation, remote storage, Alertmanager).
+  external_labels:
+      monitor: &#39;k8s-prometheus-monitor&#39;
 
-  <meta http-equiv='x-dns-prefetch-control' content='on' />
-  <link rel='dns-prefetch' href='https://gcore.jsdelivr.net'>
-  <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
-  <link rel='dns-prefetch' href='//unpkg.com'>
+alerting:
+  alertmanagers:
+  - static_configs:
+    - targets: [&#34;localhost:9093&#34;]
 
-  <meta name="renderer" content="webkit">
-  <meta name="force-rendering" content="webkit">
-  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
-  <meta name="HandheldFriendly" content="True" >
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <meta name="theme-color" content="#f8f8f8">
-  
-  <title>利用kube-state-metrics自动生成prometheus的配置文件 - changediff</title>
-
-  
-    <meta name="description" content="最近运维的k8s集群的node节点变动频繁，总是要手动更新prometheus配置文件表示很蛋疼。所以研究一下怎么对node节点做service discovery，自动更新监控targets列表。 先看看已有的配置维护方案prometheus的配置通过file_sd_config实现动态加载，用Python脚本访问每个集群的apiserver获取node节点然后生成对应的json配置文件。 这个">
-<meta property="og:type" content="article">
-<meta property="og:title" content="利用kube-state-metrics自动生成prometheus的配置文件">
-<meta property="og:url" content="https://changediff.github.io/2021/02/09/use-kube-sate-metrics-for-service-discovery/index.html">
-<meta property="og:site_name" content="changediff">
-<meta property="og:description" content="最近运维的k8s集群的node节点变动频繁，总是要手动更新prometheus配置文件表示很蛋疼。所以研究一下怎么对node节点做service discovery，自动更新监控targets列表。 先看看已有的配置维护方案prometheus的配置通过file_sd_config实现动态加载，用Python脚本访问每个集群的apiserver获取node节点然后生成对应的json配置文件。 这个">
-<meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2021-02-09T05:05:00.000Z">
-<meta property="article:modified_time" content="2026-08-19T02:32:06.297Z">
-<meta property="article:author" content="changediff">
-<meta property="article:tag" content="kubernetes">
-<meta property="article:tag" content="k8s">
-<meta property="article:tag" content="prometheus">
-<meta property="article:tag" content="monitoring">
-<meta name="twitter:card" content="summary">
-  
-  
-  
-  <meta name="keywords" content="kubernetes,k8s,prometheus,monitoring">
-
-  <!-- feed -->
-  
-
-  
-    
-<link rel="stylesheet" href="/css/main.css">
-
-  
-
-  
-    <link rel="shortcut icon" href="/favicon.ico">
-  
-
-  
-
-  
+# Load rules once and periodically evaluate them according to the global &#39;evaluation_interval&#39;.
+rule_files:
+  # - &#34;first.rules&#34;
+  # - &#34;second.rules&#34;
+  - /home/server/prometheus/rule.yml
+# A scrape configuration containing exactly one endpoint to scrape:
+# Here it&#39;s Prometheus itself.
 
 
-  
-<!-- hexo injector head_end start -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css">
+scrape_configs:
+  # The job name is added as a label `job=&lt;job_name&gt;` to any timeseries scraped from this config.
+  - job_name: &#39;prometheus&#39;
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-math@4.0.0/dist/style.css">
-<!-- hexo injector head_end end --></head>
+    # metrics_path defaults to &#39;/metrics&#39;
+    # scheme defaults to &#39;http&#39;.
+    static_configs:
+      - targets: [&#39;localhost:9090&#39;]
 
-<body>
-  
+  - job_name: &#39;kube-state-metrics&#39;
+    scrape_interval: 180s
+    scrape_timeout:  30s
+    file_sd_configs:
+      - files: [&#39;groups/kube-state-metrics/*.json&#39;]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: &#34;(kube_node_status_condition|kube_node_labels|kube_node_info|kube_pod_container_resource_requests_cpu_cores|kube_node_status_allocatable_cpu_cores|kube_pod_container_resource_requests_memory_bytes|kube_node_status_allocatable_memory_bytes)&#34;
+        action: keep
+
+  - job_name: &#39;cadvisor&#39;
+    scrape_interval: 90s
+    scrape_timeout:  30s
+    file_sd_configs:
+      - files: [&#39;groups/cadvisor/*.json&#39;]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: &#34;(container_cpu_usage_seconds_total|container_memory_rss|container_memory_usage_bytes|container_spec_memory_limit_bytes|container_spec_cpu_quota|container_memory_swap|container_memory_cache|container_network_receive_bytes_total|container_network_transmit_bytes_total|container_cpu_cfs_throttled_periods_total|container_cpu_cfs_periods_total|container_cpu_user_seconds_total|container_cpu_system_seconds_total|container_memory_failures_total|container_fs_reads_bytes_total|container_fs_writes_bytes_total|container_cpu_cfs_throttled_seconds_total|container_memory_working_set_bytes|kube_deployment_spec_replicas|kube_node_status_capacity_cpu_cores|kube_pod_container_resource_limits|kube_pod_container_resource_limits_cpu_cores|kube_pod_container_resource_limits_memory_bytes|kube_pod_container_resource_requests|kube_pod_container_resource_requests_cpu_cores|kube_replicationcontroller_spec_replicas|kube_replicationcontroller_status_replicas)&#34;
+        action: keep
+
+  # kubernetes &gt; 1.13
+  - job_name: &#39;cadvisor-standalone&#39;
+    scrape_interval: 90s
+    scrape_timeout:  30s
+    file_sd_configs:
+      - files: [&#39;groups/cadvisor-standalone/*.json&#39;]
+    metric_relabel_configs:
+      - source_labels: [&#39;container_label_io_kubernetes_pod_name&#39;]
+        target_label: &#39;pod_name&#39;
+      - source_labels: [&#39;container_label_io_kubernetes_container_name&#39;]
+        target_label: &#39;container_name&#39;
+      - source_labels: [__name__]
+        regex: &#34;(container_cpu_usage_seconds_total|container_memory_rss|container_memory_usage_bytes|container_spec_memory_limit_bytes|container_spec_cpu_quota|container_memory_swap|container_memory_cache|container_network_receive_bytes_total|container_network_transmit_bytes_total|container_cpu_cfs_throttled_periods_total|container_cpu_cfs_periods_total|container_cpu_user_seconds_total|container_cpu_system_seconds_total|container_memory_failures_total|container_fs_reads_bytes_total|container_fs_writes_bytes_total|container_cpu_cfs_throttled_seconds_total|container_memory_working_set_bytes|kube_deployment_spec_replicas|kube_node_status_capacity_cpu_cores|kube_pod_container_resource_limits|kube_pod_container_resource_limits_cpu_cores|kube_pod_container_resource_limits_memory_bytes|kube_pod_container_resource_requests|kube_pod_container_resource_requests_cpu_cores|kube_replicationcontroller_spec_replicas|kube_replicationcontroller_status_replicas)&#34;
+        action: keep
+
+  - job_name: &#39;node-exporter&#39;
+    scrape_interval: 90s
+    scrape_timeout:  30s
+    file_sd_configs:
+      - files: [&#39;groups/node-exporter/*.json&#39;]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: &#34;(node_cpu_seconds_total|node_memory_MemAvailable_bytes|node_memory_MemTotal_bytes|node_load1|node_load5)&#34;
+        action: keep</code></pre></div><span class=visually-hidden role=status aria-live=polite data-td-code-status></span></div><ul><li>docker-comose.yaml配置</li></ul><div class="td-code td-code--untitled" id=td-code-1f1f66c0-fence-1 data-td-code data-td-code-auto-id data-td-language data-td-line-count=33><div class="td-code__utilities td-code__utilities--compact"><button class=td-code__copy type=button hidden data-td-code-copy data-td-code-target=td-code-1f1f66c0-fence-1 data-td-copy-mode=all data-td-label-copy=复制代码 data-td-label-copied=已复制 data-td-label-error=复制失败 aria-label=复制代码 title=复制代码>
+<i class="fa-regular fa-copy" aria-hidden=true></i></button></div><div class=td-code__viewport id=td-code-1f1f66c0-fence-1-viewport data-td-code-viewport><pre tabindex=0><code>prometheus:
+  image: prom/prometheus:v2.24.1
+  net: host
+  restart: always
+  environment:
+   -  TZ=Asia/Shanghai
+  volumes:
+   -  /etc/localtime:/etc/localtime:ro
+   - ./prometheus/:/etc/prometheus/
+   - /home/data/prometheus_data/:/prometheus_data/:rw
+  command:
+   - &#39;--config.file=/etc/prometheus/prometheus.yml&#39;
+   - &#39;--storage.tsdb.path=/prometheus_data/&#39;
+   - &#39;--storage.tsdb.retention.time=2d&#39;
+   - &#39;--storage.tsdb.max-block-duration=2h&#39;
+   - &#39;--storage.tsdb.min-block-duration=2h&#39;
+   - &#39;--query.max-samples=100000000&#39;
+   - &#39;--web.console.libraries=/usr/share/prometheus/console_libraries&#39;
+   - &#39;--web.console.templates=/usr/share/prometheus/consoles&#39;
+  ports:
+   - 9090:9090
+
+alertmanager:
+  image: prom/alertmanager
+  ports:
+    - 9093:9093
+  volumes:
+    - ./alertmanager/:/etc/alertmanager/
+  net: host
+  restart: always
+  command:
+    - &#39;--config.file=/etc/alertmanager/config.yml&#39;
+    - &#39;--storage.path=/alertmanager&#39;</code></pre></div><span class=visually-hidden role=status aria-live=polite data-td-code-status></span></div><ul><li>启动脚本</li></ul><div class="td-code td-code--untitled" id=td-code-1f1f66c0-fence-2 data-td-code data-td-code-auto-id data-td-language data-td-line-count=5><div class="td-code__utilities td-code__utilities--compact"><button class=td-code__copy type=button hidden data-td-code-copy data-td-code-target=td-code-1f1f66c0-fence-2 data-td-copy-mode=all data-td-label-copy=复制代码 data-td-label-copied=已复制 data-td-label-error=复制失败 aria-label=复制代码 title=复制代码>
+<i class="fa-regular fa-copy" aria-hidden=true></i></button></div><div class=td-code__viewport id=td-code-1f1f66c0-fence-2-viewport data-td-code-viewport><pre tabindex=0><code>#!/bin/bash
+
+mkdir -p /home/server/prometheus/groups/{kube-state-metrics,node-exporter,cadvisor,cadvisor-standalone}
+mkdir -p /home/data/prometheus_data/
+mkdir -p /home/server/alertmanager/</code></pre></div><span class=visually-hidden role=status aria-live=polite data-td-code-status></span></div><ul><li>Python脚本生成node配置</li></ul><div class="td-code td-code--untitled" id=td-code-1f1f66c0-fence-3 data-td-code data-td-code-auto-id data-td-language data-td-line-count=120><div class="td-code__utilities td-code__utilities--compact"><button class=td-code__copy type=button hidden data-td-code-copy data-td-code-target=td-code-1f1f66c0-fence-3 data-td-copy-mode=all data-td-label-copy=复制代码 data-td-label-copied=已复制 data-td-label-error=复制失败 aria-label=复制代码 title=复制代码>
+<i class="fa-regular fa-copy" aria-hidden=true></i></button></div><div class=td-code__viewport id=td-code-1f1f66c0-fence-3-viewport data-td-code-viewport><pre tabindex=0><code># coding: utf-8
+
+import json
+import socket
+import time
+from datetime import datetime
+
+import requests
 
 
+def send_alarm(msg):
+    pass
+
+def simple_query(query=&#39;kube_node_status_condition{status=&#34;true&#34;}==1&#39;):
+    &#34;&#34;&#34;
+    获取5分钟前的监控数据
+    &#34;&#34;&#34;
+    step = 20
+    now = int(time.time())
+    start = now - 300
+    end = now - 300
+    params = (
+        (&#39;query&#39;, str(query)),
+        (&#39;start&#39;, str(start)),
+        (&#39;end&#39;, str(end)),
+        (&#39;step&#39;, str(step)),
+    )
+
+    response = requests.get(
+        &#39;http://localhost:9090/api/v1/query_range&#39;, params=params)
+
+    if response:
+        return response.json()
+    else:
+        return None
 
 
-  <div class='l_body' id='start'>
-    <aside class='l_left' layout='post'>
-    
-
-  
-
-<header class="header"><div class="logo-wrap"><a class="avatar" href="/about/"><div class="bg" style="opacity:0;background-image:url(https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.4/avatar/round/rainbow64@3x.webp);"></div><img no-lazy class="avatar" src="/images/cat-logo.png" onerror="javascript:this.classList.add('error');this.src='/images/cat-logo.png';"></a><a class="title" href="/"><div class="main" ff="title">changediff</div></a></div>
-
-<nav class="menu dis-select"><a class="nav-item active" href="/">文章</a><a class="nav-item" href="/wiki/">项目</a><a class="nav-item" href="/notes/">笔记</a><a class="nav-item" href="/more/">关于</a></nav>
-</header>
-
-
-<div class="widgets">
-<widget class="widget-wrapper search"><div class="widget-body"><div class="search-wrapper" id="search"><form class="search-form"><input type="text" class="search-input" id="search-input" data-filter="/blog/" placeholder="文章搜索"><svg t="1670596976048" class="icon search-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2676" width="200" height="200"><path d="M938.2 832.6L723.8 618.1c-2.5-2.5-5.3-4.4-7.9-6.4 36.2-55.6 57.3-121.8 57.3-193.1C773.3 222.8 614.6 64 418.7 64S64 222.8 64 418.6c0 195.9 158.8 354.6 354.6 354.6 71.3 0 137.5-21.2 193.2-57.4 2 2.7 3.9 5.4 6.3 7.8L832.5 938c14.6 14.6 33.7 21.9 52.8 21.9 19.1 0 38.2-7.3 52.8-21.8 29.2-29.1 29.2-76.4 0.1-105.5M418.7 661.3C284.9 661.3 176 552.4 176 418.6 176 284.9 284.9 176 418.7 176c133.8 0 242.6 108.9 242.6 242.7 0 133.7-108.9 242.6-242.6 242.6" p-id="2677"></path></svg></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div></div></widget>
-
-
-<widget class="widget-wrapper toc single" id="data-toc"><div class="widget-header cap dis-select"><span class="name">利用kube-state-metrics自动生成prometheus的配置文件</span></div><div class="widget-body fs14"><div class="doc-tree active"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E7%9C%8B%E7%9C%8B%E5%B7%B2%E6%9C%89%E7%9A%84%E9%85%8D%E7%BD%AE%E7%BB%B4%E6%8A%A4%E6%96%B9%E6%A1%88"><span class="toc-text">先看看已有的配置维护方案</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%8D%E7%9C%8B%E7%9C%8Bprometheus%E5%AE%98%E6%96%B9%E6%8F%90%E4%BE%9B%E7%9A%84%E6%96%B9%E6%A1%88"><span class="toc-text">再看看prometheus官方提供的方案</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%88%91%E7%9A%84%E6%96%B9%E6%A1%88"><span class="toc-text">我的方案</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#prometheus%E9%83%A8%E7%BD%B2"><span class="toc-text">prometheus部署</span></a></li></ol></li></ol></div></div></widget>
-
-
+def json_node_exporter_cadvisor():
+    kube_node_status_condition = simple_query(
+        query=&#39;kube_node_status_condition{status=&#34;true&#34;}==1&#39;)
+    kube_node_labels = simple_query(query=&#39;kube_node_labels&#39;)
+    kube_node_info = simple_query(query=&#39;kube_node_info&#39;)
+    try:
+        cluster_count_old = {}
+        with open(&#34;/home/server/prometheus/groups/node-exporter/config_node_exporter.json&#34;) as f:
+            config = json.loads(f.read())
+            for node in config:
+                cluster = node[&#34;labels&#34;][&#34;cluster&#34;]
+                if cluster not in cluster_count_old:
+                    cluster_count_old[cluster] = 1
+                else:
+                    cluster_count_old[cluster] += 1
+    except:
+        cluster_count_old = {}
 
 
-</div>
-
-
-    </aside>
-    <div class='l_main'>
-      
-
-      
-
-
-
-<div class="bread-nav fs12"><div id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a><span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/%E8%BF%90%E7%BB%B4/">运维</a></div><div id="post-meta">发布于&nbsp;<time datetime="2021-02-09T05:05:00.000Z">2021-02-09</time></div></div>
-
-<article class='md-text content post'>
-<h1 class="article-title"><span>利用kube-state-metrics自动生成prometheus的配置文件</span></h1>
-<p>最近运维的k8s集群的node节点变动频繁，总是要手动更新prometheus配置文件表示很蛋疼。所以研究一下怎么对node节点做service discovery，自动更新监控targets列表。</p>
-<h2 id="先看看已有的配置维护方案"><a href="#先看看已有的配置维护方案" class="headerlink" title="先看看已有的配置维护方案"></a>先看看已有的配置维护方案</h2><p>prometheus的配置通过<a target="_blank" rel="noopener" href="https://prometheus.io/docs/prometheus/latest/configuration/configuration/#file_sd_config">file_sd_config</a>实现动态加载，用Python脚本访问每个集群的apiserver获取node节点然后生成对应的json配置文件。</p>
-<p>这个方案可以拿来直接用的，不过配置起来不够灵活。我不想在脚本里面维护各个集群的认证方式，只想安安静静的更新prometheus自己的配置。pass</p>
-<h2 id="再看看prometheus官方提供的方案"><a href="#再看看prometheus官方提供的方案" class="headerlink" title="再看看prometheus官方提供的方案"></a>再看看prometheus官方提供的方案</h2><p>prometheus提供了<a target="_blank" rel="noopener" href="https://prometheus.io/docs/prometheus/latest/configuration/configuration/#kubernetes_sd_config">kubernetes_sd_config</a>，可以在prometheus.yml中配置好集群的认证方式，这样prometheus会定期去各个apiserver获取需要监控的node列表。在测试环境折腾了半天，发现这种方式对于部署在内部的prometheus配置起来很友好，然后如果是多个集群共用一个prometheus的话认证证书维护起来比较麻烦且容易出现集群认证配置更新了，prometheus中的配置没更新的尴尬情况。虽说集群的认证更新不会很频繁，但是每次更新就得重启prometheus也是不方便。</p>
-<p>所以这种的确是最优雅的方案，也被pass了。</p>
-<h2 id="我的方案"><a href="#我的方案" class="headerlink" title="我的方案"></a>我的方案</h2><p>最后在研究promethes的各个监控项目的时候，发现了kubernetes官方提供了详细的node节点监控：<a target="_blank" rel="noopener" href="https://github.com/kubernetes/kube-state-metrics/blob/master/docs/node-metrics.md">kube-state-metrics</a>，这些监控配置同样可以通过file_sd_config动态加载。于是有了以下方案：</p>
-<blockquote>
-<p>人工维护kube-state-metrics的配置<code>groups/kube-state-metrics/*.json</code>，使用定时执行的脚本通过获取localhost的prometheus监控数据来更新node列表</p>
-</blockquote>
-<h3 id="prometheus部署"><a href="#prometheus部署" class="headerlink" title="prometheus部署"></a>prometheus部署</h3><ul>
-<li><p>prometheus.yaml中必备配置：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br></pre></td><td class="code"><pre><span class="line"># my global config</span><br><span class="line">global:</span><br><span class="line">  scrape_interval:     60s # Set the scrape interval to every 15 seconds. Default is every 1 minute.</span><br><span class="line">  evaluation_interval: 15s # Evaluate rules every 15 seconds. The default is every 1 minute.</span><br><span class="line">  scrape_timeout: 60s</span><br><span class="line">  # scrape_timeout is set to the global default (10s).</span><br><span class="line"></span><br><span class="line">  # Attach these labels to any time series or alerts when communicating with</span><br><span class="line">  # external systems (federation, remote storage, Alertmanager).</span><br><span class="line">  external_labels:</span><br><span class="line">      monitor: &#x27;k8s-prometheus-monitor&#x27;</span><br><span class="line"></span><br><span class="line">alerting:</span><br><span class="line">  alertmanagers:</span><br><span class="line">  - static_configs:</span><br><span class="line">    - targets: [&quot;localhost:9093&quot;]</span><br><span class="line"></span><br><span class="line"># Load rules once and periodically evaluate them according to the global &#x27;evaluation_interval&#x27;.</span><br><span class="line">rule_files:</span><br><span class="line">  # - &quot;first.rules&quot;</span><br><span class="line">  # - &quot;second.rules&quot;</span><br><span class="line">  - /home/server/prometheus/rule.yml</span><br><span class="line"># A scrape configuration containing exactly one endpoint to scrape:</span><br><span class="line"># Here it&#x27;s Prometheus itself.</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">scrape_configs:</span><br><span class="line">  # The job name is added as a label `job=&lt;job_name&gt;` to any timeseries scraped from this config.</span><br><span class="line">  - job_name: &#x27;prometheus&#x27;</span><br><span class="line"></span><br><span class="line">    # metrics_path defaults to &#x27;/metrics&#x27;</span><br><span class="line">    # scheme defaults to &#x27;http&#x27;.</span><br><span class="line">    static_configs:</span><br><span class="line">      - targets: [&#x27;localhost:9090&#x27;]</span><br><span class="line"></span><br><span class="line">  - job_name: &#x27;kube-state-metrics&#x27;</span><br><span class="line">    scrape_interval: 180s</span><br><span class="line">    scrape_timeout:  30s</span><br><span class="line">    file_sd_configs:</span><br><span class="line">      - files: [&#x27;groups/kube-state-metrics/*.json&#x27;]</span><br><span class="line">    metric_relabel_configs:</span><br><span class="line">      - source_labels: [__name__]</span><br><span class="line">        regex: &quot;(kube_node_status_condition|kube_node_labels|kube_node_info|kube_pod_container_resource_requests_cpu_cores|kube_node_status_allocatable_cpu_cores|kube_pod_container_resource_requests_memory_bytes|kube_node_status_allocatable_memory_bytes)&quot;</span><br><span class="line">        action: keep</span><br><span class="line"></span><br><span class="line">  - job_name: &#x27;cadvisor&#x27;</span><br><span class="line">    scrape_interval: 90s</span><br><span class="line">    scrape_timeout:  30s</span><br><span class="line">    file_sd_configs:</span><br><span class="line">      - files: [&#x27;groups/cadvisor/*.json&#x27;]</span><br><span class="line">    metric_relabel_configs:</span><br><span class="line">      - source_labels: [__name__]</span><br><span class="line">        regex: &quot;(container_cpu_usage_seconds_total|container_memory_rss|container_memory_usage_bytes|container_spec_memory_limit_bytes|container_spec_cpu_quota|container_memory_swap|container_memory_cache|container_network_receive_bytes_total|container_network_transmit_bytes_total|container_cpu_cfs_throttled_periods_total|container_cpu_cfs_periods_total|container_cpu_user_seconds_total|container_cpu_system_seconds_total|container_memory_failures_total|container_fs_reads_bytes_total|container_fs_writes_bytes_total|container_cpu_cfs_throttled_seconds_total|container_memory_working_set_bytes|kube_deployment_spec_replicas|kube_node_status_capacity_cpu_cores|kube_pod_container_resource_limits|kube_pod_container_resource_limits_cpu_cores|kube_pod_container_resource_limits_memory_bytes|kube_pod_container_resource_requests|kube_pod_container_resource_requests_cpu_cores|kube_replicationcontroller_spec_replicas|kube_replicationcontroller_status_replicas)&quot;</span><br><span class="line">        action: keep</span><br><span class="line"></span><br><span class="line">  # kubernetes &gt; 1.13</span><br><span class="line">  - job_name: &#x27;cadvisor-standalone&#x27;</span><br><span class="line">    scrape_interval: 90s</span><br><span class="line">    scrape_timeout:  30s</span><br><span class="line">    file_sd_configs:</span><br><span class="line">      - files: [&#x27;groups/cadvisor-standalone/*.json&#x27;]</span><br><span class="line">    metric_relabel_configs:</span><br><span class="line">      - source_labels: [&#x27;container_label_io_kubernetes_pod_name&#x27;]</span><br><span class="line">        target_label: &#x27;pod_name&#x27;</span><br><span class="line">      - source_labels: [&#x27;container_label_io_kubernetes_container_name&#x27;]</span><br><span class="line">        target_label: &#x27;container_name&#x27;</span><br><span class="line">      - source_labels: [__name__]</span><br><span class="line">        regex: &quot;(container_cpu_usage_seconds_total|container_memory_rss|container_memory_usage_bytes|container_spec_memory_limit_bytes|container_spec_cpu_quota|container_memory_swap|container_memory_cache|container_network_receive_bytes_total|container_network_transmit_bytes_total|container_cpu_cfs_throttled_periods_total|container_cpu_cfs_periods_total|container_cpu_user_seconds_total|container_cpu_system_seconds_total|container_memory_failures_total|container_fs_reads_bytes_total|container_fs_writes_bytes_total|container_cpu_cfs_throttled_seconds_total|container_memory_working_set_bytes|kube_deployment_spec_replicas|kube_node_status_capacity_cpu_cores|kube_pod_container_resource_limits|kube_pod_container_resource_limits_cpu_cores|kube_pod_container_resource_limits_memory_bytes|kube_pod_container_resource_requests|kube_pod_container_resource_requests_cpu_cores|kube_replicationcontroller_spec_replicas|kube_replicationcontroller_status_replicas)&quot;</span><br><span class="line">        action: keep</span><br><span class="line"></span><br><span class="line">  - job_name: &#x27;node-exporter&#x27;</span><br><span class="line">    scrape_interval: 90s</span><br><span class="line">    scrape_timeout:  30s</span><br><span class="line">    file_sd_configs:</span><br><span class="line">      - files: [&#x27;groups/node-exporter/*.json&#x27;]</span><br><span class="line">    metric_relabel_configs:</span><br><span class="line">      - source_labels: [__name__]</span><br><span class="line">        regex: &quot;(node_cpu_seconds_total|node_memory_MemAvailable_bytes|node_memory_MemTotal_bytes|node_load1|node_load5)&quot;</span><br><span class="line">        action: keep</span><br></pre></td></tr></table></figure>
-
-</li>
-<li><p>docker-comose.yaml配置</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line">prometheus:</span><br><span class="line">  image: prom/prometheus:v2.24.1</span><br><span class="line">  net: host</span><br><span class="line">  restart: always</span><br><span class="line">  environment:</span><br><span class="line">   -  TZ=Asia/Shanghai</span><br><span class="line">  volumes:</span><br><span class="line">   -  /etc/localtime:/etc/localtime:ro</span><br><span class="line">   - ./prometheus/:/etc/prometheus/</span><br><span class="line">   - /home/data/prometheus_data/:/prometheus_data/:rw</span><br><span class="line">  command:</span><br><span class="line">   - &#x27;--config.file=/etc/prometheus/prometheus.yml&#x27;</span><br><span class="line">   - &#x27;--storage.tsdb.path=/prometheus_data/&#x27;</span><br><span class="line">   - &#x27;--storage.tsdb.retention.time=2d&#x27;</span><br><span class="line">   - &#x27;--storage.tsdb.max-block-duration=2h&#x27;</span><br><span class="line">   - &#x27;--storage.tsdb.min-block-duration=2h&#x27;</span><br><span class="line">   - &#x27;--query.max-samples=100000000&#x27;</span><br><span class="line">   - &#x27;--web.console.libraries=/usr/share/prometheus/console_libraries&#x27;</span><br><span class="line">   - &#x27;--web.console.templates=/usr/share/prometheus/consoles&#x27;</span><br><span class="line">  ports:</span><br><span class="line">   - 9090:9090</span><br><span class="line"></span><br><span class="line">alertmanager:</span><br><span class="line">  image: prom/alertmanager</span><br><span class="line">  ports:</span><br><span class="line">    - 9093:9093</span><br><span class="line">  volumes:</span><br><span class="line">    - ./alertmanager/:/etc/alertmanager/</span><br><span class="line">  net: host</span><br><span class="line">  restart: always</span><br><span class="line">  command:</span><br><span class="line">    - &#x27;--config.file=/etc/alertmanager/config.yml&#x27;</span><br><span class="line">    - &#x27;--storage.path=/alertmanager&#x27;</span><br></pre></td></tr></table></figure></li>
-<li><p>启动脚本</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">#!/bin/bash</span><br><span class="line"></span><br><span class="line">mkdir -p /home/server/prometheus/groups/&#123;kube-state-metrics,node-exporter,cadvisor,cadvisor-standalone&#125;</span><br><span class="line">mkdir -p /home/data/prometheus_data/</span><br><span class="line">mkdir -p /home/server/alertmanager/</span><br></pre></td></tr></table></figure></li>
-<li><p>Python脚本生成node配置</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br></pre></td><td class="code"><pre><span class="line"># coding: utf-8</span><br><span class="line"></span><br><span class="line">import json</span><br><span class="line">import socket</span><br><span class="line">import time</span><br><span class="line">from datetime import datetime</span><br><span class="line"></span><br><span class="line">import requests</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def send_alarm(msg):</span><br><span class="line">    pass</span><br><span class="line"></span><br><span class="line">def simple_query(query=&#x27;kube_node_status_condition&#123;status=&quot;true&quot;&#125;==1&#x27;):</span><br><span class="line">    &quot;&quot;&quot;</span><br><span class="line">    获取5分钟前的监控数据</span><br><span class="line">    &quot;&quot;&quot;</span><br><span class="line">    step = 20</span><br><span class="line">    now = int(time.time())</span><br><span class="line">    start = now - 300</span><br><span class="line">    end = now - 300</span><br><span class="line">    params = (</span><br><span class="line">        (&#x27;query&#x27;, str(query)),</span><br><span class="line">        (&#x27;start&#x27;, str(start)),</span><br><span class="line">        (&#x27;end&#x27;, str(end)),</span><br><span class="line">        (&#x27;step&#x27;, str(step)),</span><br><span class="line">    )</span><br><span class="line"></span><br><span class="line">    response = requests.get(</span><br><span class="line">        &#x27;http://localhost:9090/api/v1/query_range&#x27;, params=params)</span><br><span class="line"></span><br><span class="line">    if response:</span><br><span class="line">        return response.json()</span><br><span class="line">    else:</span><br><span class="line">        return None</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def json_node_exporter_cadvisor():</span><br><span class="line">    kube_node_status_condition = simple_query(</span><br><span class="line">        query=&#x27;kube_node_status_condition&#123;status=&quot;true&quot;&#125;==1&#x27;)</span><br><span class="line">    kube_node_labels = simple_query(query=&#x27;kube_node_labels&#x27;)</span><br><span class="line">    kube_node_info = simple_query(query=&#x27;kube_node_info&#x27;)</span><br><span class="line">    try:</span><br><span class="line">        cluster_count_old = &#123;&#125;</span><br><span class="line">        with open(&quot;/home/server/prometheus/groups/node-exporter/config_node_exporter.json&quot;) as f:</span><br><span class="line">            config = json.loads(f.read())</span><br><span class="line">            for node in config:</span><br><span class="line">                cluster = node[&quot;labels&quot;][&quot;cluster&quot;]</span><br><span class="line">                if cluster not in cluster_count_old:</span><br><span class="line">                    cluster_count_old[cluster] = 1</span><br><span class="line">                else:</span><br><span class="line">                    cluster_count_old[cluster] += 1</span><br><span class="line">    except:</span><br><span class="line">        cluster_count_old = &#123;&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    try:</span><br><span class="line">        nodes_ready = [i[&quot;metric&quot;][&quot;node&quot;]</span><br><span class="line">                       for i in kube_node_status_condition[&quot;data&quot;][&quot;result&quot;]]</span><br><span class="line">        node_label_dict = &#123;</span><br><span class="line">            i[&quot;metric&quot;][&quot;node&quot;]: &#123;</span><br><span class="line">                &quot;cluster&quot;: i[&quot;metric&quot;][&quot;cluster&quot;],</span><br><span class="line">                &quot;group&quot;: i[&quot;metric&quot;].get(&quot;label_group&quot;)</span><br><span class="line">            &#125; for i in kube_node_labels[&quot;data&quot;][&quot;result&quot;]</span><br><span class="line">        &#125;</span><br><span class="line">        node_version_dict = &#123;</span><br><span class="line">            i[&quot;metric&quot;][&quot;node&quot;]: str(</span><br><span class="line">                i[&quot;metric&quot;][&quot;kubelet_version&quot;]).strip(&quot;v&quot;).split(&quot;.&quot;)</span><br><span class="line">            for i in kube_node_info[&quot;data&quot;][&quot;result&quot;]</span><br><span class="line">        &#125;</span><br><span class="line">        config_node_exporter = []</span><br><span class="line">        config_cadvisor = []</span><br><span class="line">        config_cadvisor_standalone = []</span><br><span class="line">        cluster_count_new = &#123;&#125;</span><br><span class="line">        for n in nodes_ready:</span><br><span class="line">            targets_9100 = [str(n) + &quot;:9100&quot;]</span><br><span class="line">            targets_4194 = [str(n) + &quot;:4194&quot;]</span><br><span class="line">            version = node_version_dict[n]</span><br><span class="line">            cluster = node_label_dict[n][&quot;cluster&quot;]</span><br><span class="line">            if cluster not in cluster_count_new:</span><br><span class="line">                cluster_count_new[cluster] = 1</span><br><span class="line">            else:</span><br><span class="line">                cluster_count_new[cluster] += 1</span><br><span class="line">            item_node = &#123;&quot;labels&quot;: node_label_dict[n], &quot;targets&quot;: targets_9100&#125;</span><br><span class="line">            item_cadvisor = &#123;</span><br><span class="line">                &quot;labels&quot;: node_label_dict[n], &quot;targets&quot;: targets_4194&#125;</span><br><span class="line">            config_node_exporter.append(item_node)</span><br><span class="line">            if int(version[1]) == 1 and int(version[1]) &gt;= 14:</span><br><span class="line">                config_cadvisor_standalone.append(item_cadvisor)</span><br><span class="line">            else:</span><br><span class="line">                config_cadvisor.append(item_cadvisor)</span><br><span class="line"></span><br><span class="line">        cluster_config_change = &#123;</span><br><span class="line">            cluster: cluster_count_new.get(cluster, 0) - cluster_count_old.get(cluster) for cluster in cluster_count_old</span><br><span class="line">        &#125;</span><br><span class="line">        change_min = min(list(cluster_config_change.values()))</span><br><span class="line">        if change_min &gt;= -3:  #node节点减少如果大于3个则不自动更新配置</span><br><span class="line">            with open(&quot;/home/server/prometheus/groups/node-exporter/config_node_exporter.json&quot;, &quot;w&quot;) as f:</span><br><span class="line">                f.write(json.dumps(config_node_exporter, indent=4))</span><br><span class="line">            with open(&quot;/home/server/prometheus/groups/cadvisor/config_cadvisor.json&quot;, &quot;w&quot;) as f:</span><br><span class="line">                f.write(json.dumps(config_cadvisor, indent=4))</span><br><span class="line">            with open(&quot;/home/server/prometheus/groups/cadvisor-standalone/config_cadvisor_standalone.json&quot;, &quot;w&quot;) as f:</span><br><span class="line">                f.write(json.dumps(config_cadvisor_standalone, indent=4))</span><br><span class="line">        else:</span><br><span class="line">            with open(&quot;/home/server/prometheus/groups/node-exporter/config_node_exporter.json.new&quot;, &quot;w&quot;) as f:</span><br><span class="line">                f.write(json.dumps(config_node_exporter, indent=4))</span><br><span class="line">            with open(&quot;/home/server/prometheus/groups/cadvisor/config_cadvisor.json.new&quot;, &quot;w&quot;) as f:</span><br><span class="line">                f.write(json.dumps(config_cadvisor, indent=4))</span><br><span class="line">            with open(&quot;/home/server/prometheus/groups/cadvisor-standalone/config_cadvisor_standalone.json.new&quot;, &quot;w&quot;) as f:</span><br><span class="line">                f.write(json.dumps(config_cadvisor_standalone, indent=4))</span><br><span class="line"></span><br><span class="line">            msg = &quot;prometheus配置中node数量变更为&#123;&#125;，请确认配置: &#123;&#125;&quot;.format(str(change_min), str(cluster_config_change))</span><br><span class="line">            send_alarm(msg)</span><br><span class="line">        return cluster_config_change</span><br><span class="line">    except Exception as e:</span><br><span class="line">        print(e)</span><br><span class="line"></span><br><span class="line">if __name__ == &quot;__main__&quot;:</span><br><span class="line">    res = json_node_exporter_cadvisor()</span><br><span class="line">    print(res)</span><br></pre></td></tr></table></figure></li>
-</ul>
-
-
-
-<div class="article-footer reveal fs14"><section id="license"><div class="header"><span>许可协议</span></div><div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
-</div></section></div>
-
-</article>
-
-<div class="related-wrap reveal" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/2021/02/28/rpi4b-usb-boot/">从外接USB设备启动树莓派4b</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/1970/01/01/hello-world/">Hello World</a></div></section></div>
-
-
-
-
-
-
-  <div class='related-wrap md-text reveal' id="comments">
-    <section class='header cmt-title cap theme'>
-      快来参与讨论吧
-    </section>
-    <section class='body cmt-body utterances'>
-      
-
-<svg class="loading" style="vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2709"><path d="M832 512c0-176-144-320-320-320V128c211.2 0 384 172.8 384 384h-64zM192 512c0 176 144 320 320 320v64C300.8 896 128 723.2 128 512h64z" p-id="2710"></path></svg>
-
-<div id="utterances" repo="changediff/blog-comments" issue-term="pathname" theme="preferred-color-scheme"></div>
-
-    </section>
-  </div>
-
-
-
-      
-<footer class="page-footer reveal fs12"><hr><div class="text"><p>本站由 <a href="/">@changediff</a> 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar">Stellar</a> 主题创建。<br>本博客所有文章除特别声明外，均采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。<br><a target="_blank" rel="noopener" href="https://beian.miit.gov.cn/">浙ICP备2023000465号</a></p>
-</div></footer>
-
-      <div class='float-panel mobile-only blur' style='display:none'>
-  <button type='button' class='sidebar-toggle mobile' onclick='sidebar.toggle()'>
-    <svg class="icon" style="width: 1em; height: 1em;vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="15301"><path d="M566.407 808.3c26.9-0.1 49.3-20.8 51.6-47.6-1.9-27.7-23.9-49.7-51.6-51.6h-412.6c-28.2-1.4-52.6 19.5-55.5 47.6 2.3 26.8 24.6 47.5 51.6 47.6h416.5v4z m309.3-249.9c26.9-0.1 49.3-20.8 51.6-47.6-2.2-26.8-24.6-47.5-51.6-47.6h-721.9c-27.7-2.8-52.5 17.4-55.3 45.1-0.1 0.8-0.1 1.7-0.2 2.5 0.9 27.2 23.6 48.5 50.7 47.6H875.707z m-103.1-245.9c26.9-0.1 49.3-20.8 51.6-47.6-0.4-28.3-23.2-51.1-51.5-51.6h-618.9c-29.5-1.1-54.3 21.9-55.5 51.4v0.2c1.4 27.8 25.2 49.2 53 47.8 0.8 0 1.7-0.1 2.5-0.2h618.8z" p-id="15302"></path><path d="M566.407 808.3c26.9-0.1 49.3-20.8 51.6-47.6-1.9-27.7-23.9-49.7-51.6-51.6h-412.6c-28.2-1.4-52.6 19.5-55.5 47.6 1.9 27.7 23.9 49.7 51.6 51.6h416.5z m309.3-249.9c26.9-0.1 49.3-20.8 51.6-47.6-2.2-26.8-24.6-47.5-51.6-47.6h-721.9c-27.7-2.8-52.5 17.4-55.3 45.1-0.1 0.8-0.1 1.7-0.2 2.5 0.9 27.2 23.6 48.5 50.7 47.6H875.707z m-103.1-245.9c26.9-0.1 49.3-20.8 51.6-47.6-0.4-28.3-23.2-51.1-51.5-51.6h-618.9c-29.5-1.1-54.3 21.9-55.5 51.4v0.2c1.4 27.8 25.2 49.2 53 47.8 0.8 0 1.7-0.1 2.5-0.2h618.8z" p-id="15303"></path></svg>
-  </button>
-</div>
-
-    </div>
-  </div>
-  <div class='scripts'>
-    <script type="text/javascript">
-  const stellar = {
-    // 懒加载 css https://github.com/filamentgroup/loadCSS
-    loadCSS: (href, before, media, attributes) => {
-      var doc = window.document;
-      var ss = doc.createElement("link");
-      var ref;
-      if (before) {
-        ref = before;
-      } else {
-        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
-        ref = refs[refs.length - 1];
-      }
-      var sheets = doc.styleSheets;
-      if (attributes) {
-        for (var attributeName in attributes) {
-          if (attributes.hasOwnProperty(attributeName)) {
-            ss.setAttribute(attributeName, attributes[attributeName]);
-          }
+    try:
+        nodes_ready = [i[&#34;metric&#34;][&#34;node&#34;]
+                       for i in kube_node_status_condition[&#34;data&#34;][&#34;result&#34;]]
+        node_label_dict = {
+            i[&#34;metric&#34;][&#34;node&#34;]: {
+                &#34;cluster&#34;: i[&#34;metric&#34;][&#34;cluster&#34;],
+                &#34;group&#34;: i[&#34;metric&#34;].get(&#34;label_group&#34;)
+            } for i in kube_node_labels[&#34;data&#34;][&#34;result&#34;]
         }
-      }
-      ss.rel = "stylesheet";
-      ss.href = href;
-      ss.media = "only x";
-      function ready(cb) {
-        if (doc.body) {
-          return cb();
+        node_version_dict = {
+            i[&#34;metric&#34;][&#34;node&#34;]: str(
+                i[&#34;metric&#34;][&#34;kubelet_version&#34;]).strip(&#34;v&#34;).split(&#34;.&#34;)
+            for i in kube_node_info[&#34;data&#34;][&#34;result&#34;]
         }
-        setTimeout(function () {
-          ready(cb);
-        });
-      }
-      ready(function () {
-        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
-      });
-      var onloadcssdefined = function (cb) {
-        var resolvedHref = ss.href;
-        var i = sheets.length;
-        while (i--) {
-          if (sheets[i].href === resolvedHref) {
-            return cb();
-          }
+        config_node_exporter = []
+        config_cadvisor = []
+        config_cadvisor_standalone = []
+        cluster_count_new = {}
+        for n in nodes_ready:
+            targets_9100 = [str(n) + &#34;:9100&#34;]
+            targets_4194 = [str(n) + &#34;:4194&#34;]
+            version = node_version_dict[n]
+            cluster = node_label_dict[n][&#34;cluster&#34;]
+            if cluster not in cluster_count_new:
+                cluster_count_new[cluster] = 1
+            else:
+                cluster_count_new[cluster] += 1
+            item_node = {&#34;labels&#34;: node_label_dict[n], &#34;targets&#34;: targets_9100}
+            item_cadvisor = {
+                &#34;labels&#34;: node_label_dict[n], &#34;targets&#34;: targets_4194}
+            config_node_exporter.append(item_node)
+            if int(version[1]) == 1 and int(version[1]) &gt;= 14:
+                config_cadvisor_standalone.append(item_cadvisor)
+            else:
+                config_cadvisor.append(item_cadvisor)
+
+        cluster_config_change = {
+            cluster: cluster_count_new.get(cluster, 0) - cluster_count_old.get(cluster) for cluster in cluster_count_old
         }
-        setTimeout(function () {
-          onloadcssdefined(cb);
-        });
-      };
-      function loadCB() {
-        if (ss.addEventListener) {
-          ss.removeEventListener("load", loadCB);
-        }
-        ss.media = media || "all";
-      }
-      if (ss.addEventListener) {
-        ss.addEventListener("load", loadCB);
-      }
-      ss.onloadcssdefined = onloadcssdefined;
-      onloadcssdefined(loadCB);
-      return ss;
-    },
+        change_min = min(list(cluster_config_change.values()))
+        if change_min &gt;= -3:  #node节点减少如果大于3个则不自动更新配置
+            with open(&#34;/home/server/prometheus/groups/node-exporter/config_node_exporter.json&#34;, &#34;w&#34;) as f:
+                f.write(json.dumps(config_node_exporter, indent=4))
+            with open(&#34;/home/server/prometheus/groups/cadvisor/config_cadvisor.json&#34;, &#34;w&#34;) as f:
+                f.write(json.dumps(config_cadvisor, indent=4))
+            with open(&#34;/home/server/prometheus/groups/cadvisor-standalone/config_cadvisor_standalone.json&#34;, &#34;w&#34;) as f:
+                f.write(json.dumps(config_cadvisor_standalone, indent=4))
+        else:
+            with open(&#34;/home/server/prometheus/groups/node-exporter/config_node_exporter.json.new&#34;, &#34;w&#34;) as f:
+                f.write(json.dumps(config_node_exporter, indent=4))
+            with open(&#34;/home/server/prometheus/groups/cadvisor/config_cadvisor.json.new&#34;, &#34;w&#34;) as f:
+                f.write(json.dumps(config_cadvisor, indent=4))
+            with open(&#34;/home/server/prometheus/groups/cadvisor-standalone/config_cadvisor_standalone.json.new&#34;, &#34;w&#34;) as f:
+                f.write(json.dumps(config_cadvisor_standalone, indent=4))
 
-    // 从 butterfly 和 volantis 获得灵感
-    loadScript: (src, opt) => new Promise((resolve, reject) => {
-      var script = document.createElement('script');
-      if (src.startsWith('/')){
-        src = stellar.config.root + src.substring(1);
-      }
-      script.src = src;
-      if (opt) {
-        for (let key of Object.keys(opt)) {
-          script[key] = opt[key]
-        }
-      } else {
-        // 默认异步，如果需要同步，第二个参数传入 {} 即可
-        script.async = true
-      }
-      script.onerror = reject
-      script.onload = script.onreadystatechange = function() {
-        const loadState = this.readyState
-        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
-        script.onload = script.onreadystatechange = null
-        resolve()
-      }
-      document.head.appendChild(script)
-    }),
+            msg = &#34;prometheus配置中node数量变更为{}，请确认配置: {}&#34;.format(str(change_min), str(cluster_config_change))
+            send_alarm(msg)
+        return cluster_config_change
+    except Exception as e:
+        print(e)
 
-    // https://github.com/jerryc127/hexo-theme-butterfly
-    jQuery: (fn) => {
-      if (typeof jQuery === 'undefined') {
-        stellar.loadScript(stellar.plugins.jQuery).then(fn)
-      } else {
-        fn()
-      }
-    }
-  };
-  stellar.version = '1.19.0';
-  stellar.github = 'https://github.com/xaoxuu/hexo-theme-stellar/tree/1.19.0';
-  stellar.config = {
-    date_suffix: {
-      just: '刚刚',
-      min: '分钟前',
-      hour: '小时前',
-      day: '天前',
-      month: '个月前',
-    },
-    root : '/',
-  };
-
-  // required plugins (only load if needs)
-  stellar.plugins = {
-    jQuery: 'https://gcore.jsdelivr.net/npm/jquery@3.6.2/dist/jquery.min.js'
-  };
-
-  if ('local_search') {
-    stellar.search = {};
-    stellar.search.service = 'local_search';
-    if (stellar.search.service == 'local_search') {
-      let service_obj = Object.assign({}, {"field":"all","path":"/search.json","content":true,"sort":"-date"});
-      stellar.search[stellar.search.service] = service_obj;
-    }
-  }
-
-  // stellar js
-  stellar.plugins.stellar = Object.assign({"sites":"/js/plugins/sites.js","friends":"/js/plugins/friends.js","ghinfo":"/js/plugins/ghinfo.js","timeline":"/js/plugins/timeline.js","linkcard":"/js/plugins/linkcard.js","fcircle":"/js/plugins/fcircle.js","weibo":"/js/plugins/weibo.js"});
-
-  stellar.plugins.marked = Object.assign("https://cdn.bootcdn.net/ajax/libs/marked/4.0.18/marked.min.js");
-  // optional plugins
-  if ('true' == 'true') {
-    stellar.plugins.lazyload = Object.assign({"enable":true,"js":"https://gcore.jsdelivr.net/npm/vanilla-lazyload@17.8.3/dist/lazyload.min.js","transition":"blur"});
-  }
-  if ('true' == 'true') {
-    stellar.plugins.swiper = Object.assign({"enable":true,"css":"https://unpkg.com/swiper@8.4.5/swiper-bundle.min.css","js":"https://unpkg.com/swiper@8.4.5/swiper-bundle.min.js"});
-  }
-  if ('' == 'true') {
-    stellar.plugins.scrollreveal = Object.assign({"enable":null,"js":"https://gcore.jsdelivr.net/npm/scrollreveal@4.0.9/dist/scrollreveal.min.js","distance":"8px","duration":500,"interval":100,"scale":1});
-  }
-  if ('true' == 'true') {
-    stellar.plugins.preload = Object.assign({"enable":true,"service":"flying_pages","instant_page":"https://gcore.jsdelivr.net/gh/volantis-x/cdn-volantis@4.1.2/js/instant_page.js","flying_pages":"https://gcore.jsdelivr.net/gh/gijo-varghese/flying-pages@2.1.2/flying-pages.min.js"});
-  }
-  if ('true' == 'true') {
-    stellar.plugins.fancybox = Object.assign({"enable":true,"js":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@4.0/dist/fancybox.umd.js","css":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@4.0/dist/fancybox.css","selector":".swiper-slide img"});
-  }
-  if ('false' == 'true') {
-    stellar.plugins.heti = Object.assign({"enable":false,"css":"https://unpkg.com/heti@0.9.2/umd/heti.min.css","js":"https://unpkg.com/heti@0.9.2/umd/heti-addon.min.js"});
-  }
-  if ('true' == 'true') {
-    stellar.plugins.copycode = Object.assign({"enable":true,"js":"/js/plugins/copycode.js","default_text":"Copy","success_text":"Copied"});
-  }
-</script>
-
-<!-- required -->
-
-  
-<script src="/js/main.js" async></script>
-
-
-
-<!-- optional -->
-
-  <script>
-  function loadUtterances() {
-    const els = document.querySelectorAll("#comments #utterances");
-    if (els.length === 0) return;
-    els.forEach((el, i) => {
-      try {
-        el.innerHTML = '';
-      } catch (error) {
-        console.log(error);
-      }
-      var script = document.createElement('script');
-      script.src = 'https://utteranc.es/client.js';
-      script.async = true;
-      for (let key of Object.keys(el.attributes)) {
-        let attr = el.attributes[key];
-        if (['class', 'id'].includes(attr.name) === false) {
-          script.setAttribute(attr.name, attr.value);
-        }
-      }
-      el.appendChild(script);
-    });
-  }
-  window.addEventListener('DOMContentLoaded', (event) => {
-      loadUtterances();
-  });
-</script>
-
-
-
-
-<!-- inject -->
-
-
-  </div>
-</body>
-</html>
+if __name__ == &#34;__main__&#34;:
+    res = json_node_exporter_cadvisor()
+    print(res)</code></pre></div><span class=visually-hidden role=status aria-live=polite data-td-code-status></span></div><div class=td-page-end><section class=td-page-annotation data-td-page-annotation aria-label=页面信息><div class=td-page-meta__footer><div class="td-page-meta__item td-page-meta__lastmod"><span class=td-page-meta__icon><i class="fa-solid fa-clock-rotate-left" aria-hidden=true></i></span>
+<span>最后修改 2021-02-09</span></div></div></section><nav class="td-pager d-print-none" data-td-pager aria-label="上一页 / 下一页"><a class="td-pager__link td-pager__link--prev" href=/2021/02/28/rpi4b-usb-boot/ aria-label="上一页 - 从外接USB设备启动树莓派4b" title=从外接USB设备启动树莓派4b data-td-pager-prev><span class=td-pager__arrow aria-hidden=true>←</span><span class=td-pager__title dir=auto>从外接USB设备启动树莓派4b</span>
+</a><a class="td-pager__link td-pager__link--next" href=/1970/01/01/hello-world/ aria-label="下一页 - Hello World" title="Hello World" data-td-pager-next><span class=td-pager__title dir=auto>Hello World</span><span class=td-pager__arrow aria-hidden=true>→</span></a></nav></div></div></article></main><aside class="td-shell-toc d-print-none" aria-label=目录><div class=td-shell-toc__panel><div class=td-shell-aside data-td-shell-aside><div class="td-shell-aside-group td-shell-aside-group--toc"><div class=td-shell-aside-group__row><button type=button class=td-shell-aside-group__rail-toggle data-td-shell-right-toggle title=隐藏目录 aria-label=隐藏目录><i class="td-shell-icon td-shell-icon--menu fa-solid fa-bars" aria-hidden=true></i></button>
+<button type=button class="td-shell-tree__row td-shell-aside-group__head" data-td-shell-tree-toggle data-td-shell-aside-keep-open aria-expanded=true aria-controls=td-shell-aside-toc aria-label="收起章节: 目录" data-td-label-expand="展开章节: 目录" data-td-label-collapse="收起章节: 目录"><span class="td-shell-aside-group__icon td-shell-aside-group__icon--toc" aria-hidden=true><i class="td-shell-icon td-shell-icon--menu fa-solid fa-bars" aria-hidden=true></i></span>
+<span class=td-shell-aside-group__title>目录</span>
+<span class=td-shell-tree__chevron aria-hidden=true><i class="td-shell-icon td-shell-icon--chevron-down fa-solid fa-angle-down" aria-hidden=true></i></span></button></div><div id=td-shell-aside-toc class="td-shell-tree__children td-is-open"><div class=td-shell-tree__children-inner><div class=td-shell-toc__inner data-proofer-ignore><div class=td-shell-toc__body id=td-shell-toc-body><nav id=TableOfContents><ul><li><a href=#先看看已有的配置维护方案>先看看已有的配置维护方案</a></li><li><a href=#再看看prometheus官方提供的方案>再看看prometheus官方提供的方案</a></li><li><a href=#我的方案>我的方案</a><ul><li><a href=#prometheus部署>prometheus部署</a></li></ul></li></ul></nav></div></div></div></div></div><div class="td-shell-aside-group td-shell-tags-cloud" data-td-taxonomy=categories data-td-taxonomy-root=/blog/><button type=button class="td-shell-tree__row td-shell-aside-group__head td-shell-tags-cloud__head" data-td-shell-tree-toggle aria-expanded=true aria-controls=td-shell-taxonomy-categories-blog-children aria-label="收起章节: 分类" data-td-label-expand="展开章节: 分类" data-td-label-collapse="收起章节: 分类">
+<span class=td-shell-aside-group__icon><i class="fa-solid fa-folder-open" aria-hidden=true></i></span>
+<span class="td-shell-aside-group__title td-shell-tags-cloud__title">分类</span>
+<span class=td-shell-tree__chevron aria-hidden=true><i class="td-shell-icon td-shell-icon--chevron-down fa-solid fa-angle-down" aria-hidden=true></i></span></button><div id=td-shell-taxonomy-categories-blog-children class="td-shell-tree__children td-is-open"><div class=td-shell-tree__children-inner><div class=td-shell-tags-cloud__chips><a class=td-shell-tag href=/categories/%E8%BF%90%E7%BB%B4/><span>运维</span><span class=td-shell-tag__count>14</span>
+</a><a class=td-shell-tag href=/categories/%E6%95%88%E7%8E%87/><span>效率</span><span class=td-shell-tag__count>3</span>
+</a><a class=td-shell-tag href=/categories/%E6%A0%91%E8%8E%93%E6%B4%BE/><span>树莓派</span><span class=td-shell-tag__count>2</span>
+</a><a class=td-shell-tag href=/categories/macos/><span>macOS</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/categories/openclaw/><span>OpenClaw</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/categories/%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD/><span>基础设施</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/categories/%E7%BC%96%E7%A8%8B/><span>编程</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/categories/%E7%BF%BB%E8%AF%91/><span>翻译</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/categories/%E9%98%85%E8%AF%BB/><span>阅读</span><span class=td-shell-tag__count>1</span></a></div></div></div></div><div class="td-shell-aside-group td-shell-tags-cloud" data-td-taxonomy=tags data-td-taxonomy-root=/blog/><button type=button class="td-shell-tree__row td-shell-aside-group__head td-shell-tags-cloud__head" data-td-shell-tree-toggle aria-expanded=true aria-controls=td-shell-taxonomy-tags-blog-children aria-label="收起章节: 标签" data-td-label-expand="展开章节: 标签" data-td-label-collapse="收起章节: 标签">
+<span class=td-shell-aside-group__icon><i class="fa-solid fa-tags" aria-hidden=true></i></span>
+<span class="td-shell-aside-group__title td-shell-tags-cloud__title">标签</span>
+<span class=td-shell-tree__chevron aria-hidden=true><i class="td-shell-icon td-shell-icon--chevron-down fa-solid fa-angle-down" aria-hidden=true></i></span></button><div id=td-shell-taxonomy-tags-blog-children class="td-shell-tree__children td-is-open"><div class=td-shell-tree__children-inner><div class=td-shell-tags-cloud__chips><a class=td-shell-tag href=/tags/linux/><span>Linux</span><span class=td-shell-tag__count>6</span>
+</a><a class=td-shell-tag href=/tags/docker/><span>Docker</span><span class=td-shell-tag__count>2</span>
+</a><a class=td-shell-tag href=/tags/hexo/><span>Hexo</span><span class=td-shell-tag__count>2</span>
+</a><a class=td-shell-tag href=/tags/macos/><span>macOS</span><span class=td-shell-tag__count>2</span>
+</a><a class=td-shell-tag href=/tags/wsl/><span>WSL</span><span class=td-shell-tag__count>2</span>
+</a><a class=td-shell-tag href=/tags/%E9%9D%A2%E8%AF%95/><span>面试</span><span class=td-shell-tag__count>2</span>
+</a><a class=td-shell-tag href=/tags/ai/><span>AI</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/algorithm/><span>Algorithm</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/ansible/><span>Ansible</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/apt/><span>Apt</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/centos/><span>CentOS</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/certbot/><span>Certbot</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/cidr/><span>Cidr</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/clockonscreen/><span>ClockOnScreen</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/cygwin/><span>Cygwin</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/debian/><span>Debian</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/devicemapper/><span>Devicemapper</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/dnsmasq/><span>Dnsmasq</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/epub/><span>Epub</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/etcd/><span>Etcd</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/github-pages/><span>GitHub Pages</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/iptables/><span>Iptables</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/k8s/><span>K8s</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/kernel-space/><span>Kernel-Space</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/kindle/><span>Kindle</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/kubernetes/><span>Kubernetes</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/load-test/><span>Load Test</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/mfa/><span>MFA</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/mobi/><span>Mobi</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/monitoring/><span>Monitoring</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/nginx/><span>Nginx</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/openclaw/><span>OpenClaw</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/openresty/><span>Openresty</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/overlay2/><span>Overlay2</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/prometheus/><span>Prometheus</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/rpi/><span>Rpi</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/rpm/><span>Rpm</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/runcatneo/><span>RunCatNeo</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/shell/><span>Shell</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/ssh/><span>SSH</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/tailscale/><span>Tailscale</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/union-filesystem/><span>Union Filesystem</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/user-space/><span>User-Space</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/windows/><span>Windows</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/wireguard/><span>WireGuard</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/zcode/><span>ZCode</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E5%85%AB%E8%82%A1%E6%96%87/><span>八股文</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E5%8D%9A%E5%AE%A2/><span>博客</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E5%AE%89%E5%85%A8/><span>安全</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E5%B1%80%E5%9F%9F%E7%BD%91/><span>局域网</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E5%B7%A5%E5%85%B7/><span>工具</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E6%8E%92%E5%BA%8F/><span>排序</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E6%95%88%E7%8E%87/><span>效率</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E6%97%A5%E5%B8%B8%E6%8A%98%E8%85%BE/><span>日常折腾</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E6%A0%91%E8%8E%93%E6%B4%BE/><span>树莓派</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E7%BB%8F%E9%AA%8C%E6%80%BB%E7%BB%93/><span>经验总结</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E7%BD%91%E7%BB%9C/><span>网络</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/><span>计算机网络</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E9%95%9C%E5%83%8F%E6%BA%90/><span>镜像源</span><span class=td-shell-tag__count>1</span></a></div></div></div></div></div></div></aside><div class="td-shell-toc-float d-print-none"><button type=button class=td-shell-iconbtn data-td-shell-right-toggle title=显示目录 aria-label=显示目录><i class="td-shell-icon td-shell-icon--menu fa-solid fa-bars" aria-hidden=true></i></button></div></div><footer class="td-shell-footline d-print-none" data-td-shell-footer><div class=td-shell-footline__copy><span class=td-footer__copyright>&copy; 2022&ndash;2026
+<span class=td-footer__authors><a href=https://changediff.top/more/>changediff</a></span>
+</span><span class=td-footer__all_rights_reserved>保留所有权利</span></div><div class=td-shell-footline__center>Powered by <a href=https://oink.pgsty.com>Oink</a></div><div class=td-shell-footline__right><div class="td-appearance td-shell-footline__theme td-appearance--up" data-td-appearance><button type=button class="td-appearance__trigger td-shell-iconbtn" data-td-appearance-trigger aria-haspopup=dialog aria-expanded=false aria-controls=td-appearance-footer title=外观 aria-label=外观><span class=td-appearance__icon data-td-theme-icon><i class="td-shell-icon td-shell-icon--sun fa-solid fa-sun" aria-hidden=true></i><i class="td-shell-icon td-shell-icon--moon fa-solid fa-moon" aria-hidden=true></i><i class="td-shell-icon td-shell-icon--contrast fa-solid fa-circle-half-stroke" aria-hidden=true></i></span></button>
+<dialog class="td-appearance__panel td-appearance__panel--wide" id=td-appearance-footer aria-label=外观><div class=td-appearance__head><span class=td-appearance__title aria-hidden=true>外观</span>
+<button type=button class=td-appearance__close data-td-appearance-close title=关闭外观设置 aria-label=关闭外观设置><i class="td-shell-icon td-shell-icon--x fa-solid fa-xmark" aria-hidden=true></i></button></div><fieldset class=td-appearance__group data-td-page-shortcut aria-keyshortcuts=T><legend class=td-appearance__legend>风格 <span class=td-appearance__key aria-hidden=true>(T)</span></legend><div class="td-appearance__presets td-appearance__presets--3"><label class=td-appearance__preset title=默认><input class=td-appearance__input type=radio name=td-preset-footer value=paper data-td-preset-value=paper data-td-canvas-light=#f7f6f3 data-td-canvas-dark=#161513 checked>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--paper" aria-hidden=true><i class="td-shell-icon td-shell-icon--file-lines fa-solid fa-file-lines" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Paper</span><span class=visually-hidden> (默认)</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-footer value=slate data-td-preset-value=slate data-td-canvas-light=#f1f4f8 data-td-canvas-dark=#0b1119>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--slate" aria-hidden=true><i class="td-shell-icon td-shell-icon--layers fa-solid fa-layer-group" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Slate</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-footer value=github data-td-preset-value=github data-td-canvas-light=#ffffff data-td-canvas-dark=#0d1117>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--github" aria-hidden=true><i class="td-shell-icon td-shell-icon--github fa-brands fa-github" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>GitHub</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-footer value=ink data-td-preset-value=ink data-td-canvas-light=#f3ead7 data-td-canvas-dark=#1b1730>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--ink" aria-hidden=true><i class="td-shell-icon td-shell-icon--pen-nib fa-solid fa-pen-nib" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Ink</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-footer value=news data-td-preset-value=news data-td-canvas-light=#f0eee8 data-td-canvas-dark=#0f0f0f>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--news" aria-hidden=true><i class="td-shell-icon td-shell-icon--newspaper fa-solid fa-newspaper" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>News</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-footer value=terminal data-td-preset-value=terminal data-td-canvas-light=#f4f5f2 data-td-canvas-dark=#050806>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--terminal" aria-hidden=true><i class="td-shell-icon td-shell-icon--terminal fa-solid fa-terminal" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Terminal</span></span></span></label></div></fieldset><fieldset class=td-appearance__group data-td-page-shortcut aria-keyshortcuts=Y><legend class=td-appearance__legend>明暗 <span class=td-appearance__key aria-hidden=true>(Y)</span></legend><div class=td-appearance__modes><label class=td-appearance__mode><input class=td-appearance__input type=radio name=td-mode-footer value=light data-bs-theme-value=light>
+<span class=td-appearance__segment><i class="td-shell-icon td-shell-icon--sun fa-solid fa-sun" aria-hidden=true></i><span>浅色</span>
+</span></label><label class=td-appearance__mode><input class=td-appearance__input type=radio name=td-mode-footer value=dark data-bs-theme-value=dark>
+<span class=td-appearance__segment><i class="td-shell-icon td-shell-icon--moon fa-solid fa-moon" aria-hidden=true></i><span>深色</span>
+</span></label><label class=td-appearance__mode><input class=td-appearance__input type=radio name=td-mode-footer value=auto data-bs-theme-value=auto checked>
+<span class=td-appearance__segment><i class="td-shell-icon td-shell-icon--contrast fa-solid fa-circle-half-stroke" aria-hidden=true></i><span>系统</span></span></label></div></fieldset><p class=td-appearance__note data-td-appearance-note hidden>浏览器未保存设置，此选择仅在当前页面有效。</p></dialog></div><div class="td-shell-keyboard td-nav-hover-menu" data-td-nav-hover><button type=button class="td-shell-iconbtn td-shell-keyboard__trigger" data-td-nav-hover-trigger data-td-nav-hover-open title=热键说明 aria-label=热键说明 data-td-page-shortcut aria-keyshortcuts="'" aria-haspopup=dialog aria-expanded=false><i class="td-shell-icon td-shell-icon--circle-question fa-solid fa-circle-question" aria-hidden=true></i></button><div class="td-nav-hover-menu__pop td-shell-keyboard-help" role=group aria-label=热键说明 data-td-close-label=关闭 data-td-unavailable-label=暂不可用><div class=td-shell-keyboard-help__header><i class="td-shell-icon td-shell-icon--circle-question fa-solid fa-circle-question" aria-hidden=true></i><strong>热键说明</strong></div><div class=td-shell-keyboard-help__body><section class=td-shell-keyboard-help__section aria-labelledby=td-shell-shortcuts-navigation><p class=td-shell-keyboard-help__section-title id=td-shell-shortcuts-navigation>导航</p><dl><div class=td-shell-keyboard-help__row data-td-shortcut=tree-move><dt><span class=td-kbd-sequence><kbd>W</kbd><kbd>S</kbd><kbd>↑</kbd><kbd>↓</kbd></span></dt><dd>在侧栏中移动</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=tree-toggle><dt><span class=td-kbd-sequence><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></span></dt><dd>收起/展开章节</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=tree-open><dt><span class=td-kbd-sequence><kbd>Enter</kbd><kbd>Space</kbd></span></dt><dd>打开当前页面</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=page-move><dt><span class=td-kbd-sequence><kbd>Q</kbd><kbd>E</kbd></span></dt><dd>上一页/下一页</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=heading-move><dt><span class=td-kbd-sequence><kbd>K</kbd><kbd>J</kbd></span></dt><dd>上一个/下一个锚点</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=language><dt><span class=td-kbd-sequence><kbd>X</kbd></span></dt><dd>切换语言</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=route><dt><span class=td-kbd-sequence><kbd>R</kbd></span></dt><dd>切换栏目</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=version><dt><span class=td-kbd-sequence><kbd>V</kbd></span></dt><dd>切换版本</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=history><dt><span class=td-kbd-sequence><kbd>H</kbd></span></dt><dd>浏览历史</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=home><dt><span class=td-kbd-sequence><kbd>G</kbd></span></dt><dd>回到首页</dd></div></dl></section><section class=td-shell-keyboard-help__section aria-labelledby=td-shell-shortcuts-actions><p class=td-shell-keyboard-help__section-title id=td-shell-shortcuts-actions>操作</p><dl><div class=td-shell-keyboard-help__row data-td-shortcut=search><dt><span class=td-kbd-sequence><kbd>/</kbd><kbd>F</kbd></span></dt><dd>搜索</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=commands><dt><span class=td-kbd-sequence><kbd>\</kbd><kbd>C</kbd></span></dt><dd>命令面板</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=edit><dt><span class=td-kbd-sequence><kbd>U</kbd></span></dt><dd>编辑当前页面</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=new-page><dt><span class=td-kbd-sequence><kbd>N</kbd></span></dt><dd>添加子页面</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=issue><dt><span class=td-kbd-sequence><kbd>I</kbd></span></dt><dd>提交文档议题</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=expand-all><dt><span class=td-kbd-sequence><kbd>O</kbd></span></dt><dd>展开/折叠全部</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=print><dt><span class=td-kbd-sequence><kbd>P</kbd></span></dt><dd>打印此页面</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=chatgpt><dt><span class=td-kbd-sequence><kbd>[</kbd></span></dt><dd>在 ChatGPT 中打开</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=claude><dt><span class=td-kbd-sequence><kbd>]</kbd></span></dt><dd>在 Claude 中打开</dd></div></dl></section><section class=td-shell-keyboard-help__section aria-labelledby=td-shell-shortcuts-view><p class=td-shell-keyboard-help__section-title id=td-shell-shortcuts-view>样式</p><dl><div class=td-shell-keyboard-help__row data-td-shortcut=duo><dt><span class=td-kbd-sequence><kbd>B</kbd></span></dt><dd>双列视图</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=zen><dt><span class=td-kbd-sequence><kbd>Z</kbd></span></dt><dd>禅意模式</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=markdown><dt><span class=td-kbd-sequence><kbd>M</kbd></span></dt><dd>查看 Markdown 源码</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=style><dt><span class=td-kbd-sequence><kbd>T</kbd></span></dt><dd>切换风格</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=theme><dt><span class=td-kbd-sequence><kbd>Y</kbd></span></dt><dd>切换明暗</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=layout><dt><span class=td-kbd-sequence><kbd>L</kbd></span></dt><dd>切换布局</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=gallery><dt><span class=td-kbd-sequence><kbd>;</kbd></span></dt><dd>图片布局</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=image-size><dt><span class=td-kbd-sequence><kbd>,</kbd><kbd>.</kbd></span></dt><dd>图片大小</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=page-width><dt><span class=td-kbd-sequence><kbd>-</kbd><kbd>=</kbd></span></dt><dd>页面宽度</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=help><dt><span class=td-kbd-sequence><kbd>'</kbd></span></dt><dd>热键说明</dd></div></dl></section></div></div></div></div></footer></div><script type=application/json id=td-action-manifest>{"actions":[{"available":true,"description":"复制 Markdown","disabledReason":"","icon":"fa-regular fa-copy","id":"copy_markdown","keywords":["复制 Markdown","markdown","copy"],"kind":"copy","options":[],"placements":{"page":true,"palette":true},"target":"self","title":"复制 Markdown","url":"/2021/02/09/use-kube-sate-metrics-for-service-discovery/index.md"},{"available":true,"description":"复制链接","disabledReason":"","icon":"fa-solid fa-link","id":"copy_link","keywords":["复制链接","分享","link","url","permalink"],"kind":"copy","options":[],"placements":{"page":false,"palette":true},"target":"self","title":"复制链接","url":"https://changediff.github.io/2021/02/09/use-kube-sate-metrics-for-service-discovery/"},{"available":false,"description":"在 ChatGPT 中打开","disabledReason":"在 ChatGPT 中打开: 暂不可用","icon":"fa-brands fa-openai","id":"open_chatgpt","keywords":["在 ChatGPT 中打开","就本页提问","chatgpt","gpt","ai","llm"],"kind":"url","options":[],"placements":{"page":false,"palette":false},"promptTemplate":"请阅读 %s 的内容，以便我就此向你提问。","target":"blank","title":"在 ChatGPT 中打开","url":""},{"available":false,"description":"在 Claude 中打开","disabledReason":"在 Claude 中打开: 暂不可用","icon":"fa-brands fa-claude","id":"open_claude","keywords":["在 Claude 中打开","就本页提问","claude","anthropic","ai","llm"],"kind":"url","options":[],"placements":{"page":false,"palette":false},"promptTemplate":"请阅读 %s 的内容，以便我就此向你提问。","target":"blank","title":"在 Claude 中打开","url":""},{"available":true,"description":"查看 Markdown 源码","disabledReason":"","icon":"fa-brands fa-markdown","id":"view_markdown","keywords":["查看 Markdown 源码","markdown","source"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"blank","title":"查看 Markdown 源码","url":"/2021/02/09/use-kube-sate-metrics-for-service-discovery/index.md"},{"available":true,"description":"查看编辑历史","disabledReason":"","icon":"fa-solid fa-clock-rotate-left","id":"view_history","keywords":["查看编辑历史","history","commits","changelog","git"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"blank","title":"查看编辑历史","url":"https://github.com/changediff/blog/commits/main/content/blog/use-kube-sate-metrics-for-service-discovery.md"},{"available":true,"description":"编辑当前页面","disabledReason":"","icon":"fa-solid fa-pencil","id":"edit_page","keywords":["编辑当前页面","edit","github"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"blank","title":"编辑当前页面","url":"https://github.com/changediff/blog/edit/main/content/blog/use-kube-sate-metrics-for-service-discovery.md"},{"available":true,"description":"添加子页面","disabledReason":"","icon":"fa-solid fa-file-circle-plus","id":"create_child_page","keywords":["添加子页面","child","new","page"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"blank","title":"添加子页面","url":"https://github.com/changediff/blog/new/main/content/blog?filename=change-me.md\u0026value=---%0Atitle%3A+%22Long+Page+Title%22%0AlinkTitle%3A+%22Short+Nav+Title%22%0Aweight%3A+100%0Adescription%3A+%3E-%0A+++++Page+description+for+heading+and+indexes.%0A---%0A%0A%23%23+Heading%0A%0AEdit+this+template+to+create+your+new+page.%0A%0A%2A+Give+it+a+good+name%2C+ending+in+%60.md%60+-+e.g.+%60get-started.md%60%0A%2A+Edit+the+%22front+matter%22+section+at+the+top+of+the+page+%28weight+controls+how+its+ordered+amongst+other+pages+in+the+same+directory%3B+lowest+number+first%29.%0A%2A+Add+a+good+commit+message+at+the+bottom+of+the+page+%28%3C80+characters%3B+use+the+extended+description+field+for+more+detail%29.%0A%2A+Create+a+new+branch+so+you+can+preview+your+new+file+and+request+a+review+via+Pull+Request.%0A"},{"available":true,"description":"提交文档议题","disabledReason":"","icon":"fa-solid fa-circle-question","id":"create_issue","keywords":["提交文档议题","issue","github"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"blank","title":"提交文档议题","url":"https://github.com/changediff/blog/issues/new?title=%E5%88%A9%E7%94%A8kube-state-metrics%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90prometheus%E7%9A%84%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"},{"available":false,"description":"提交项目议题","disabledReason":"提交项目议题: 暂不可用","icon":"fa-solid fa-circle-exclamation","id":"create_project_issue","keywords":["提交项目议题","issue","github","project"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"blank","title":"提交项目议题","url":""},{"available":true,"description":"打印完整章节","disabledReason":"","icon":"fa-solid fa-print","id":"print_section","keywords":["打印完整章节","print","section"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"self","title":"打印完整章节","url":"/_print/blog/"},{"available":true,"description":"打印此页面","disabledReason":"","icon":"fa-solid fa-print","id":"print","keywords":["打印此页面","print"],"kind":"invoke","options":[],"placements":{"page":false,"palette":false},"target":"self","title":"打印此页面","url":""},{"available":false,"description":"Version","disabledReason":"Version: 暂不可用","icon":"fa-solid fa-code-branch","id":"switch_version","keywords":["Version","version"],"kind":"choice","options":[],"placements":{"page":false,"palette":true},"target":"self","title":"Version","url":""},{"available":false,"description":"切换语言","disabledReason":"切换语言: 暂不可用","icon":"fa-solid fa-language","id":"switch_language","keywords":["切换语言","language"],"kind":"choice","options":[{"active":true,"available":true,"disabledReason":"","id":"zh-CN","title":"zh","url":"/2021/02/09/use-kube-sate-metrics-for-service-discovery/"}],"placements":{"page":false,"palette":true},"target":"self","title":"切换语言","url":""},{"available":true,"description":"外观","disabledReason":"","icon":"fa-solid fa-palette","id":"switch_preset","keywords":["preset","style","Paper","Slate","GitHub","Ink","News","Terminal","风格"],"kind":"choice","options":[{"available":true,"disabledReason":"","id":"paper","title":"Paper","value":"paper"},{"available":true,"disabledReason":"","id":"slate","title":"Slate","value":"slate"},{"available":true,"disabledReason":"","id":"github","title":"GitHub","value":"github"},{"available":true,"disabledReason":"","id":"ink","title":"Ink","value":"ink"},{"available":true,"disabledReason":"","id":"news","title":"News","value":"news"},{"available":true,"disabledReason":"","id":"terminal","title":"Terminal","value":"terminal"}],"placements":{"page":false,"palette":true},"target":"self","title":"风格","url":""},{"available":true,"description":"切换主题","disabledReason":"","icon":"fa-solid fa-circle-half-stroke","id":"switch_theme","keywords":["切换主题","浅色","深色"],"kind":"choice","options":[{"available":true,"disabledReason":"","id":"auto","title":"系统","value":"auto"},{"available":true,"disabledReason":"","id":"light","title":"浅色","value":"light"},{"available":true,"disabledReason":"","id":"dark","title":"深色","value":"dark"}],"placements":{"page":false,"palette":true},"target":"self","title":"切换主题","url":""},{"available":true,"description":"GitHub","disabledReason":"","icon":"fa-brands fa-github","id":"open_github","keywords":["GitHub","repository","source"],"kind":"url","options":[],"placements":{"page":false,"palette":true},"target":"blank","title":"GitHub","url":"https://github.com/changediff/blog"},{"available":true,"description":"浏览历史","disabledReason":"","icon":"fa-solid fa-clock-rotate-left","id":"browse_history","keywords":["浏览历史","history","recent","visited"],"kind":"invoke","options":[],"placements":{"page":false,"palette":true},"target":"self","title":"浏览历史","url":""}],"commands":[],"home":"/","language":"zh","quickLinks":[{"available":true,"description":"技术、运维、折腾与生活，从 2022 年写到现在","disabledReason":"","icon":"fa-solid fa-pen-nib","id":"quick_blog","keywords":["博客","blog"],"kind":"url","target":"self","title":"博客","url":"/blog/"}],"rootOrder":["blog","notes","wiki","tags","more"],"version":1}</script><script src=/js/actions.min.8699b7cc7df1e199d31a857631f5b3b305b71604d5cef3d8a58e8740432c6b93.js integrity="sha256-hpm3zH3x4ZnTGoV2MfWzswW3FgTVzvPYpY6HQEMsa5M=" crossorigin=anonymous></script><label class="td-shortcut-preference d-print-none" data-td-shortcut-preference=/ hidden><input type=checkbox checked> 启用快捷键</label>
+<script src=/js/core.min.f24fdc2d65d45bedbbe27bb6cfa202dff1400cf601c69b7361d1fa30edfe4497.js integrity="sha256-8k/cLWXUW+274nu2z6IC3/FADPYBxptzYdH6MO3+RJc=" crossorigin=anonymous></script><div id=td-shell-search class=td-shell-search hidden data-td-index-src=/offline-search-index.zh.2072c9357952a91f63c7f3c5204b81f0.json data-td-max-results=10 data-td-t-empty=未找到结果 data-td-t-loading=正在加载搜索索引… data-td-t-partial="部分匹配：{matched}/{total} 个关键词" data-td-t-partial-results=没有页面包含全部关键词，以下为部分匹配 data-td-t-results="找到 {count} 条结果" data-td-t-actions=操作 data-td-t-page-actions=页面操作 data-td-t-preferences=偏好设置 data-td-t-commands=命令 data-td-t-quick-links=快速链接 data-td-t-no-commands=未找到匹配命令 data-td-t-choice=请选择一项 data-td-t-action-failed=无法完成此操作 data-td-t-index-unavailable=页面索引暂不可用，操作仍可使用 data-td-t-pages=页面><div class=td-shell-search__backdrop data-td-shell-search-close></div><div class=td-shell-search__panel role=dialog aria-modal=true aria-label=搜索…><div class=td-shell-search__head><i class="td-shell-icon td-shell-icon--search fa-solid fa-magnifying-glass" aria-hidden=true></i>
+<input type=search class=td-shell-search__input placeholder=搜索… autocomplete=off autocorrect=off autocapitalize=off spellcheck=false role=combobox aria-autocomplete=list aria-haspopup=listbox aria-controls=td-shell-search-results aria-expanded=false aria-label=搜索… enterkeyhint=go>
+<button type=button class=td-shell-search__esc data-td-shell-search-close aria-label="Esc: 关闭" aria-keyshortcuts=Escape>
+<kbd>esc</kbd></button></div><div class=td-shell-search__scope data-td-search-scope-row><span id=td-search-scope-label class=td-shell-search__scope-label>搜索范围</span><div id=td-search-scope class=td-shell-search__scope-options role=radiogroup aria-labelledby=td-search-scope-label><label class=td-shell-search__scope-option><input type=radio name=td-search-scope value tabindex=0 data-td-search-scope checked>
+<span>全部栏目</span>
+</label><label class=td-shell-search__scope-option><input type=radio name=td-search-scope value=blog tabindex=-1 data-td-search-scope>
+<span>博客</span></label></div></div><div id=td-shell-search-results class=td-shell-search__list role=listbox aria-label=搜索…></div><div class=td-shell-search__footer><div class=td-shell-search__status role=status aria-live=polite aria-atomic=true data-td-shell-search-status></div><div class=td-shell-search__foot aria-hidden=true><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+<span><kbd>↵</kbd> 打开</span>
+<span><kbd>esc</kbd> 关闭</span></div></div></div></div><div id=td-shell-history class="td-shell-search td-shell-history" hidden data-td-history data-td-history-scope=/ data-td-t-empty=暂无浏览历史 data-td-t-no-results=未找到结果 data-td-t-results="找到 {count} 条结果" data-td-t-removed=已从浏览历史中删除 data-td-t-cleared=浏览历史已清除><div class=td-shell-search__backdrop data-td-history-close></div><div class=td-shell-search__panel role=dialog aria-modal=true aria-label=浏览历史><div class=td-shell-search__head><i class="td-shell-icon td-shell-icon--history fa-solid fa-clock-rotate-left" aria-hidden=true></i>
+<input type=search class=td-shell-search__input placeholder=搜索浏览历史 autocomplete=off autocorrect=off autocapitalize=off spellcheck=false role=combobox aria-autocomplete=list aria-haspopup=listbox aria-controls=td-shell-history-results aria-expanded=false aria-label=搜索浏览历史 enterkeyhint=go>
+<button type=button class=td-shell-search__esc data-td-history-close aria-label="Esc: 关闭" aria-keyshortcuts=Escape>
+<kbd>esc</kbd></button></div><div id=td-shell-history-results class=td-shell-search__list role=listbox aria-label=浏览历史></div><div class=td-shell-search__empty data-td-history-empty hidden></div><div class=td-shell-search__footer><div class=td-shell-search__status role=status aria-live=polite aria-atomic=true data-td-history-status></div><div class=td-shell-search__foot aria-hidden=true><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+<span><kbd>↵</kbd> 打开</span>
+<span><kbd>⇧</kbd><kbd>Del</kbd> 删除</span></div><button type=button class=td-shell-history__clear data-td-history-clear>清除历史</button></div></div></div><script src=/js/chunks/shell.min.fbf23fcf68b1824e27fb41bf47ab1bbd73514b77520640d72474504764c82a51.js integrity="sha256-+/I/z2ixgk4n+0G/R6sbvXNRS3dSBkDXJHRQR2TIKlE=" crossorigin=anonymous></script><script src=/js/chunks/keyboard.min.fe92ad2587ec0c5cebaf643b7930a042c06eca88e1fb96c5b7dcdb43f99ab69f.js integrity="sha256-/pKtJYfsDFzrr2Q7eTCgQsBuyojh+5bFt9zbQ/matp8=" crossorigin=anonymous></script><script src=/js/chunks/local-search.min.2b580789b89b9b71fc7bd239e0a061486e27c1c367ceb52d9c5561da0a720ed6.js integrity="sha256-K1gHibibm3H8e9I54KBhSG4nwcNnzrUtnFVh2gpyDtY=" crossorigin=anonymous></script><script src=/js/chunks/dark-mode.min.609cc084b4a5ffbc461a9fd270389946501958471673f97d7207c5a38350608d.js integrity="sha256-YJzAhLSl/7xGGp/ScDiZRlAZWEcWc/l9cgfFo4NQYI0=" crossorigin=anonymous></script><script src=/js/chunks/appearance.min.9d4f5878660b2ac92be283cd25e913c02891605db2256dd3350fc4ff5ebf944f.js integrity="sha256-nU9YeGYLKskr4oPNJekTwCiRYF2yJW3TNQ/E/16/lE8=" crossorigin=anonymous></script><script src=/js/chunks/code-block.min.c4b17aca4b8497e06a503f2ba642893fd2ab04c7d5c8581859129703f595fb11.js integrity="sha256-xLF6ykuEl+BqUD8rpkKJP9KrBMfVyFgYWRKXA/WV+xE=" crossorigin=anonymous></script><script src=/js/chunks/rich-copy.min.fd88ac817df3c381dbd90b504622592fea4083651b56e5478bd439145169d64e.js integrity="sha256-/YisgX3zw4Hb2QtQRiJZL+pAg2UbVuVHi9Q5FFFp1k4=" crossorigin=anonymous></script></body></html>

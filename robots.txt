@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://changediff.github.io/sitemap.xml

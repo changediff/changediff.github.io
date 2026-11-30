@@ -1,384 +1,323 @@
-<!DOCTYPE html>
-<html lang='zh-CN'>
-
-<head>
-  <meta name="generator" content="Hexo 6.3.0">
-  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.19.0">
-  <meta charset="utf-8">
-  
-
-  <meta http-equiv='x-dns-prefetch-control' content='on' />
-  <link rel='dns-prefetch' href='https://gcore.jsdelivr.net'>
-  <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
-  <link rel='dns-prefetch' href='//unpkg.com'>
-
-  <meta name="renderer" content="webkit">
-  <meta name="force-rendering" content="webkit">
-  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
-  <meta name="HandheldFriendly" content="True" >
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <meta name="theme-color" content="#f8f8f8">
-  
-  <title>使用hexo将博客迁移到GitHub Pages - changediff</title>
-
-  
-    <meta name="description" content="博客搭建和迁移hexo的官网文档很详细，这里主要记载使用hexo+Github Pages过程中遇到的坑  GitHub项目创建可参考《超详细Hexo+Github博客搭建小白教程》 如果是按照步骤1新建的项目，_config.yml中的url只需要填写网址即可，不用加上project12345678# URL## Set your site url here. For example, if y">
-<meta property="og:type" content="article">
-<meta property="og:title" content="使用hexo将博客迁移到GitHub Pages">
-<meta property="og:url" content="https://changediff.github.io/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/index.html">
-<meta property="og:site_name" content="changediff">
-<meta property="og:description" content="博客搭建和迁移hexo的官网文档很详细，这里主要记载使用hexo+Github Pages过程中遇到的坑  GitHub项目创建可参考《超详细Hexo+Github博客搭建小白教程》 如果是按照步骤1新建的项目，_config.yml中的url只需要填写网址即可，不用加上project12345678# URL## Set your site url here. For example, if y">
-<meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://raw.githubusercontent.com/zheli-design/hexo-theme-one-paper/main/source/img/one-paper.png">
-<meta property="og:image" content="https://changediff.github.io/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/stellar.png">
-<meta property="og:image" content="https://changediff.github.io/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/test-img.png">
-<meta property="article:published_time" content="2022-05-09T08:25:28.000Z">
-<meta property="article:modified_time" content="2026-08-19T02:32:06.285Z">
-<meta property="article:author" content="changediff">
-<meta property="article:tag" content="hexo">
-<meta property="article:tag" content="GitHub Pages">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://raw.githubusercontent.com/zheli-design/hexo-theme-one-paper/main/source/img/one-paper.png">
-  
-  
-  
-  <meta name="keywords" content="hexo,GitHub Pages">
-
-  <!-- feed -->
-  
-
-  
-    
-<link rel="stylesheet" href="/css/main.css">
-
-  
-
-  
-    <link rel="shortcut icon" href="/favicon.ico">
-  
-
-  
-
-  
-
-
-  
-<!-- hexo injector head_end start -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css">
-
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-math@4.0.0/dist/style.css">
-<!-- hexo injector head_end end --></head>
-
-<body>
-  
-
-
-
-
-  <div class='l_body' id='start'>
-    <aside class='l_left' layout='post'>
-    
-
-  
-
-<header class="header"><div class="logo-wrap"><a class="avatar" href="/about/"><div class="bg" style="opacity:0;background-image:url(https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.4/avatar/round/rainbow64@3x.webp);"></div><img no-lazy class="avatar" src="/images/cat-logo.png" onerror="javascript:this.classList.add('error');this.src='/images/cat-logo.png';"></a><a class="title" href="/"><div class="main" ff="title">changediff</div></a></div>
-
-<nav class="menu dis-select"><a class="nav-item active" href="/">文章</a><a class="nav-item" href="/wiki/">项目</a><a class="nav-item" href="/notes/">笔记</a><a class="nav-item" href="/more/">关于</a></nav>
-</header>
-
-
-<div class="widgets">
-<widget class="widget-wrapper search"><div class="widget-body"><div class="search-wrapper" id="search"><form class="search-form"><input type="text" class="search-input" id="search-input" data-filter="/blog/" placeholder="文章搜索"><svg t="1670596976048" class="icon search-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2676" width="200" height="200"><path d="M938.2 832.6L723.8 618.1c-2.5-2.5-5.3-4.4-7.9-6.4 36.2-55.6 57.3-121.8 57.3-193.1C773.3 222.8 614.6 64 418.7 64S64 222.8 64 418.6c0 195.9 158.8 354.6 354.6 354.6 71.3 0 137.5-21.2 193.2-57.4 2 2.7 3.9 5.4 6.3 7.8L832.5 938c14.6 14.6 33.7 21.9 52.8 21.9 19.1 0 38.2-7.3 52.8-21.8 29.2-29.1 29.2-76.4 0.1-105.5M418.7 661.3C284.9 661.3 176 552.4 176 418.6 176 284.9 284.9 176 418.7 176c133.8 0 242.6 108.9 242.6 242.7 0 133.7-108.9 242.6-242.6 242.6" p-id="2677"></path></svg></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div></div></widget>
-
-
-<widget class="widget-wrapper toc single" id="data-toc"><div class="widget-header cap dis-select"><span class="name">使用hexo将博客迁移到GitHub Pages</span></div><div class="widget-body fs14"><div class="doc-tree active"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BA%E5%92%8C%E8%BF%81%E7%A7%BB"><span class="toc-text">博客搭建和迁移</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%9A%E5%AE%A2%E4%B8%BB%E9%A2%98%E9%80%89%E6%8B%A9"><span class="toc-text">博客主题选择</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#one-paper"><span class="toc-text">one-paper</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#stellar"><span class="toc-text">stellar</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%8A%80%E5%B7%A7"><span class="toc-text">使用技巧</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%92%E5%85%A5%E5%9B%BE%E7%89%87"><span class="toc-text">插入图片</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#end"><span class="toc-text">end</span></a></li></ol></div></div></widget>
-
-
-
-
-</div>
-
-
-    </aside>
-    <div class='l_main'>
-      
-
-      
-
-
-
-<div class="bread-nav fs12"><div id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a><span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/%E8%BF%90%E7%BB%B4/">运维</a></div><div id="post-meta">发布于&nbsp;<time datetime="2022-05-09T08:25:28.000Z">2022-05-09</time></div></div>
-
-<article class='md-text content post'>
-<h1 class="article-title"><span>使用hexo将博客迁移到GitHub Pages</span></h1>
-<h2 id="博客搭建和迁移"><a href="#博客搭建和迁移" class="headerlink" title="博客搭建和迁移"></a>博客搭建和迁移</h2><p>hexo的<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/docs/setup">官网文档</a>很详细，这里主要记载使用<code>hexo+Github Pages</code>过程中遇到的坑</p>
-<ol>
-<li>GitHub项目创建可参考<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/35668237">《超详细Hexo+Github博客搭建小白教程》</a></li>
-<li>如果是按照步骤1新建的项目，<code>_config.yml</code>中的<code>url</code>只需要填写网址即可，不用加上project<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># URL</span></span><br><span class="line"><span class="comment">## Set your site url here. For example, if you use GitHub Page, set url as &#x27;https://username.github.io/project&#x27;</span></span><br><span class="line"><span class="attr">url:</span> <span class="string">https://changediff.github.io</span></span><br><span class="line"><span class="attr">permalink:</span> <span class="string">:year/:month/:day/:title/</span></span><br><span class="line"><span class="attr">permalink_defaults:</span></span><br><span class="line"><span class="attr">pretty_urls:</span></span><br><span class="line">  <span class="attr">trailing_index:</span> <span class="literal">true</span> <span class="comment"># Set to false to remove trailing &#x27;index.html&#x27; from permalinks</span></span><br><span class="line">  <span class="attr">trailing_html:</span> <span class="literal">true</span> <span class="comment"># Set to false to remove trailing &#x27;.html&#x27; from permalinks</span></span><br></pre></td></tr></table></figure></li>
-</ol>
-<p>搭好之后就可以开始迁移了，不过我不打算将<a target="_blank" rel="noopener" href="https://www.cnblogs.com/carlsplace/">之前的文章</a>搬过来了。知识常学常新嘛，这里就记录2022年3月之后的学习感悟吧。</p>
-<h2 id="博客主题选择"><a href="#博客主题选择" class="headerlink" title="博客主题选择"></a>博客主题选择</h2><p>推荐两个主题one-paper和stellar，功能界面不华丽，但是很适合用来专注写作</p>
-<h3 id="one-paper"><a href="#one-paper" class="headerlink" title="one-paper"></a>one-paper</h3><p><a target="_blank" rel="noopener" href="https://github.com/zheli-design/hexo-theme-one-paper">one-paper</a>是一个很干净纯粹的阅读主题，界面很有设计感，不过目前功能很少，可以关注一波作者的更新。</p>
-<p>具体使用方法参考官方链接即可，默认的配置只有文章和关于。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">menu:</span><br><span class="line">  首页: /</span><br><span class="line">  归档: /archives</span><br><span class="line">  关于: /about</span><br></pre></td></tr></table></figure>
-<div class="tag-plugin image"><div class="image-bg"><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="https://raw.githubusercontent.com/zheli-design/hexo-theme-one-paper/main/source/img/one-paper.png" alt="one-paper"/></div><div class="image-meta"><span class="image-caption center">one-paper</span></div></div>
-
-<h3 id="stellar"><a href="#stellar" class="headerlink" title="stellar"></a>stellar</h3><p><a target="_blank" rel="noopener" href="https://xaoxuu.com/wiki/stellar/#start">stellar</a>是一个内置 wiki 系统的 hexo 主题，拥有简约而精美的视觉设计和丰富又灵活的标签插件。</p>
-<div class="tag-plugin image"><div class="image-bg"><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="stellar.png" alt="stellar"/></div><div class="image-meta"><span class="image-caption center">stellar</span></div></div>
-
-<h2 id="使用技巧"><a href="#使用技巧" class="headerlink" title="使用技巧"></a>使用技巧</h2><h3 id="插入图片"><a href="#插入图片" class="headerlink" title="插入图片"></a>插入图片</h3><ol>
-<li><p>安装markdown插件</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm install hexo-renderer-marked --save</span><br></pre></td></tr></table></figure>
-</li>
-<li><p><code>.config.yml</code>中打开图片路径配置</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">post_asset_folder: true</span><br><span class="line">marked:</span><br><span class="line">  prependRoot: true</span><br><span class="line">  postAsset: true</span><br></pre></td></tr></table></figure>
-</li>
-<li><p>插入图片的时候注意语法，<strong>只填写图片文件名</strong>，图片放在和md同级的资源目录中</p>
-</li>
-</ol>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"># migrate-my-blog-to-github-pages-with-hexo/test-img.png</span><br><span class="line">&#123;% image flow_chart.png 我是一张图片 %&#125;</span><br></pre></td></tr></table></figure>
-
-<div class="tag-plugin image"><div class="image-bg"><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="test-img.png" alt="我是一张图片"/></div><div class="image-meta"><span class="image-caption center">我是一张图片</span></div></div>
-
-<p><strong>后遗症：本地无法正常渲染预览markdown</strong></p>
-<h2 id="end"><a href="#end" class="headerlink" title="end"></a>end</h2><p>至此，虽然有点小瑕疵，我的博客发布流程全部迁移到了GitHub pages上面，可以愉快地使用<code>vscode+git</code>来写博客啦~</p>
-
-
-
-<div class="article-footer reveal fs14"><section id="license"><div class="header"><span>许可协议</span></div><div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
-</div></section></div>
-
-</article>
-
-<div class="related-wrap reveal" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/2022/05/16/learning-network/">计算机网络学习笔记</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2022/05/06/iptables-howto/">iptables入门笔记</a></div></section></div>
-
-
-
-
-
-
-  <div class='related-wrap md-text reveal' id="comments">
-    <section class='header cmt-title cap theme'>
-      快来参与讨论吧
-    </section>
-    <section class='body cmt-body utterances'>
-      
-
-<svg class="loading" style="vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2709"><path d="M832 512c0-176-144-320-320-320V128c211.2 0 384 172.8 384 384h-64zM192 512c0 176 144 320 320 320v64C300.8 896 128 723.2 128 512h64z" p-id="2710"></path></svg>
-
-<div id="utterances" repo="changediff/blog-comments" issue-term="pathname" theme="preferred-color-scheme"></div>
-
-    </section>
-  </div>
-
-
-
-      
-<footer class="page-footer reveal fs12"><hr><div class="text"><p>本站由 <a href="/">@changediff</a> 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar">Stellar</a> 主题创建。<br>本博客所有文章除特别声明外，均采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。<br><a target="_blank" rel="noopener" href="https://beian.miit.gov.cn/">浙ICP备2023000465号</a></p>
-</div></footer>
-
-      <div class='float-panel mobile-only blur' style='display:none'>
-  <button type='button' class='sidebar-toggle mobile' onclick='sidebar.toggle()'>
-    <svg class="icon" style="width: 1em; height: 1em;vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="15301"><path d="M566.407 808.3c26.9-0.1 49.3-20.8 51.6-47.6-1.9-27.7-23.9-49.7-51.6-51.6h-412.6c-28.2-1.4-52.6 19.5-55.5 47.6 2.3 26.8 24.6 47.5 51.6 47.6h416.5v4z m309.3-249.9c26.9-0.1 49.3-20.8 51.6-47.6-2.2-26.8-24.6-47.5-51.6-47.6h-721.9c-27.7-2.8-52.5 17.4-55.3 45.1-0.1 0.8-0.1 1.7-0.2 2.5 0.9 27.2 23.6 48.5 50.7 47.6H875.707z m-103.1-245.9c26.9-0.1 49.3-20.8 51.6-47.6-0.4-28.3-23.2-51.1-51.5-51.6h-618.9c-29.5-1.1-54.3 21.9-55.5 51.4v0.2c1.4 27.8 25.2 49.2 53 47.8 0.8 0 1.7-0.1 2.5-0.2h618.8z" p-id="15302"></path><path d="M566.407 808.3c26.9-0.1 49.3-20.8 51.6-47.6-1.9-27.7-23.9-49.7-51.6-51.6h-412.6c-28.2-1.4-52.6 19.5-55.5 47.6 1.9 27.7 23.9 49.7 51.6 51.6h416.5z m309.3-249.9c26.9-0.1 49.3-20.8 51.6-47.6-2.2-26.8-24.6-47.5-51.6-47.6h-721.9c-27.7-2.8-52.5 17.4-55.3 45.1-0.1 0.8-0.1 1.7-0.2 2.5 0.9 27.2 23.6 48.5 50.7 47.6H875.707z m-103.1-245.9c26.9-0.1 49.3-20.8 51.6-47.6-0.4-28.3-23.2-51.1-51.5-51.6h-618.9c-29.5-1.1-54.3 21.9-55.5 51.4v0.2c1.4 27.8 25.2 49.2 53 47.8 0.8 0 1.7-0.1 2.5-0.2h618.8z" p-id="15303"></path></svg>
-  </button>
-</div>
-
-    </div>
-  </div>
-  <div class='scripts'>
-    <script type="text/javascript">
-  const stellar = {
-    // 懒加载 css https://github.com/filamentgroup/loadCSS
-    loadCSS: (href, before, media, attributes) => {
-      var doc = window.document;
-      var ss = doc.createElement("link");
-      var ref;
-      if (before) {
-        ref = before;
-      } else {
-        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
-        ref = refs[refs.length - 1];
-      }
-      var sheets = doc.styleSheets;
-      if (attributes) {
-        for (var attributeName in attributes) {
-          if (attributes.hasOwnProperty(attributeName)) {
-            ss.setAttribute(attributeName, attributes[attributeName]);
-          }
-        }
-      }
-      ss.rel = "stylesheet";
-      ss.href = href;
-      ss.media = "only x";
-      function ready(cb) {
-        if (doc.body) {
-          return cb();
-        }
-        setTimeout(function () {
-          ready(cb);
-        });
-      }
-      ready(function () {
-        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
-      });
-      var onloadcssdefined = function (cb) {
-        var resolvedHref = ss.href;
-        var i = sheets.length;
-        while (i--) {
-          if (sheets[i].href === resolvedHref) {
-            return cb();
-          }
-        }
-        setTimeout(function () {
-          onloadcssdefined(cb);
-        });
-      };
-      function loadCB() {
-        if (ss.addEventListener) {
-          ss.removeEventListener("load", loadCB);
-        }
-        ss.media = media || "all";
-      }
-      if (ss.addEventListener) {
-        ss.addEventListener("load", loadCB);
-      }
-      ss.onloadcssdefined = onloadcssdefined;
-      onloadcssdefined(loadCB);
-      return ss;
-    },
-
-    // 从 butterfly 和 volantis 获得灵感
-    loadScript: (src, opt) => new Promise((resolve, reject) => {
-      var script = document.createElement('script');
-      if (src.startsWith('/')){
-        src = stellar.config.root + src.substring(1);
-      }
-      script.src = src;
-      if (opt) {
-        for (let key of Object.keys(opt)) {
-          script[key] = opt[key]
-        }
-      } else {
-        // 默认异步，如果需要同步，第二个参数传入 {} 即可
-        script.async = true
-      }
-      script.onerror = reject
-      script.onload = script.onreadystatechange = function() {
-        const loadState = this.readyState
-        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
-        script.onload = script.onreadystatechange = null
-        resolve()
-      }
-      document.head.appendChild(script)
-    }),
-
-    // https://github.com/jerryc127/hexo-theme-butterfly
-    jQuery: (fn) => {
-      if (typeof jQuery === 'undefined') {
-        stellar.loadScript(stellar.plugins.jQuery).then(fn)
-      } else {
-        fn()
-      }
-    }
-  };
-  stellar.version = '1.19.0';
-  stellar.github = 'https://github.com/xaoxuu/hexo-theme-stellar/tree/1.19.0';
-  stellar.config = {
-    date_suffix: {
-      just: '刚刚',
-      min: '分钟前',
-      hour: '小时前',
-      day: '天前',
-      month: '个月前',
-    },
-    root : '/',
-  };
-
-  // required plugins (only load if needs)
-  stellar.plugins = {
-    jQuery: 'https://gcore.jsdelivr.net/npm/jquery@3.6.2/dist/jquery.min.js'
-  };
-
-  if ('local_search') {
-    stellar.search = {};
-    stellar.search.service = 'local_search';
-    if (stellar.search.service == 'local_search') {
-      let service_obj = Object.assign({}, {"field":"all","path":"/search.json","content":true,"sort":"-date"});
-      stellar.search[stellar.search.service] = service_obj;
-    }
-  }
-
-  // stellar js
-  stellar.plugins.stellar = Object.assign({"sites":"/js/plugins/sites.js","friends":"/js/plugins/friends.js","ghinfo":"/js/plugins/ghinfo.js","timeline":"/js/plugins/timeline.js","linkcard":"/js/plugins/linkcard.js","fcircle":"/js/plugins/fcircle.js","weibo":"/js/plugins/weibo.js"});
-
-  stellar.plugins.marked = Object.assign("https://cdn.bootcdn.net/ajax/libs/marked/4.0.18/marked.min.js");
-  // optional plugins
-  if ('true' == 'true') {
-    stellar.plugins.lazyload = Object.assign({"enable":true,"js":"https://gcore.jsdelivr.net/npm/vanilla-lazyload@17.8.3/dist/lazyload.min.js","transition":"blur"});
-  }
-  if ('true' == 'true') {
-    stellar.plugins.swiper = Object.assign({"enable":true,"css":"https://unpkg.com/swiper@8.4.5/swiper-bundle.min.css","js":"https://unpkg.com/swiper@8.4.5/swiper-bundle.min.js"});
-  }
-  if ('' == 'true') {
-    stellar.plugins.scrollreveal = Object.assign({"enable":null,"js":"https://gcore.jsdelivr.net/npm/scrollreveal@4.0.9/dist/scrollreveal.min.js","distance":"8px","duration":500,"interval":100,"scale":1});
-  }
-  if ('true' == 'true') {
-    stellar.plugins.preload = Object.assign({"enable":true,"service":"flying_pages","instant_page":"https://gcore.jsdelivr.net/gh/volantis-x/cdn-volantis@4.1.2/js/instant_page.js","flying_pages":"https://gcore.jsdelivr.net/gh/gijo-varghese/flying-pages@2.1.2/flying-pages.min.js"});
-  }
-  if ('true' == 'true') {
-    stellar.plugins.fancybox = Object.assign({"enable":true,"js":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@4.0/dist/fancybox.umd.js","css":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@4.0/dist/fancybox.css","selector":".swiper-slide img"});
-  }
-  if ('false' == 'true') {
-    stellar.plugins.heti = Object.assign({"enable":false,"css":"https://unpkg.com/heti@0.9.2/umd/heti.min.css","js":"https://unpkg.com/heti@0.9.2/umd/heti-addon.min.js"});
-  }
-  if ('true' == 'true') {
-    stellar.plugins.copycode = Object.assign({"enable":true,"js":"/js/plugins/copycode.js","default_text":"Copy","success_text":"Copied"});
-  }
-</script>
-
-<!-- required -->
-
-  
-<script src="/js/main.js" async></script>
-
-
-
-<!-- optional -->
-
-  <script>
-  function loadUtterances() {
-    const els = document.querySelectorAll("#comments #utterances");
-    if (els.length === 0) return;
-    els.forEach((el, i) => {
-      try {
-        el.innerHTML = '';
-      } catch (error) {
-        console.log(error);
-      }
-      var script = document.createElement('script');
-      script.src = 'https://utteranc.es/client.js';
-      script.async = true;
-      for (let key of Object.keys(el.attributes)) {
-        let attr = el.attributes[key];
-        if (['class', 'id'].includes(attr.name) === false) {
-          script.setAttribute(attr.name, attr.value);
-        }
-      }
-      el.appendChild(script);
-    });
-  }
-  window.addEventListener('DOMContentLoaded', (event) => {
-      loadUtterances();
-  });
-</script>
-
-
-
-
-<!-- inject -->
-
-
-  </div>
-</body>
-</html>
+<!doctype html><html itemscope itemtype=http://schema.org/WebPage dir=ltr lang=zh-CN data-td-typography=technical data-td-preset=paper data-td-site-preset=paper data-td-theme-init><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name=color-scheme content="light dark"><meta name=theme-color content="#f7f6f3" data-td-canvas-light=#f7f6f3 data-td-canvas-dark=#161513><style>html{background:#f7f6f3;color:#21201c}html[data-bs-theme=dark]{background:#161513;color:#ece9e3}html[data-td-preset=slate]{background:#f1f4f8;color:#16222e}html[data-td-preset=slate][data-bs-theme=dark]{background:#0b1119;color:#e8eef6}html[data-td-preset=github]{background:#fff;color:#1f2328}html[data-td-preset=github][data-bs-theme=dark]{background:#0d1117;color:#f0f6fc}html[data-td-preset=ink]{background:#f3ead7;color:#241a10}html[data-td-preset=ink][data-bs-theme=dark]{background:#1b1730;color:#e3ddd0}html[data-td-preset=news]{background:#f0eee8;color:#161616}html[data-td-preset=news][data-bs-theme=dark]{background:#0f0f0f;color:#d8d6d1}html[data-td-preset=terminal]{background:#f4f5f2;color:#1d211f}html[data-td-preset=terminal][data-bs-theme=dark]{background:#050806;color:#c9d2cc}html[data-td-theme-init] *{transition:none!important}[data-td-theme-toggle]>.td-shell-icon--moon{display:none!important}[data-td-theme-toggle]>[hidden]{display:none!important}html[data-bs-theme=dark] [data-td-theme-toggle]>.td-shell-icon--sun{display:none!important}html[data-bs-theme=dark] [data-td-theme-toggle]>.td-shell-icon--moon{display:inline-block!important}[data-td-theme-icon]>.td-shell-icon{display:none!important}html:not([data-td-color-mode=light],[data-td-color-mode=dark]) [data-td-theme-icon]>.td-shell-icon--contrast,html[data-td-color-mode=light] [data-td-theme-icon]>.td-shell-icon--sun,html[data-td-color-mode=dark] [data-td-theme-icon]>.td-shell-icon--moon{display:inline-block!important}</style><script>(function(){var t,n=document.documentElement,s=["paper","slate","github","ink","news","terminal"],o={github:{dark:"#0d1117",darkInk:"#f0f6fc",light:"#ffffff",lightInk:"#1f2328"},ink:{dark:"#1b1730",darkInk:"#e3ddd0",light:"#f3ead7",lightInk:"#241a10"},news:{dark:"#0f0f0f",darkInk:"#d8d6d1",light:"#f0eee8",lightInk:"#161616"},paper:{dark:"#161513",darkInk:"#ece9e3",light:"#f7f6f3",lightInk:"#21201c"},slate:{dark:"#0b1119",darkInk:"#e8eef6",light:"#f1f4f8",lightInk:"#16222e"},terminal:{dark:"#050806",darkInk:"#c9d2cc",light:"#f4f5f2",lightInk:"#1d211f"}},e=null;try{e=localStorage.getItem("td-preset"),e!==null&&s.indexOf(e)<0&&(e=null,localStorage.removeItem("td-preset"))}catch{}if(e&&n.setAttribute("data-td-preset",e),t=o[n.getAttribute("data-td-preset")],!t)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(e){e.setAttribute("data-td-canvas-light",t.light),e.setAttribute("data-td-canvas-dark",t.dark),e.setAttribute("content",t.light)})})()</script><script>(function(){const n="td-color-theme";let e=null;try{e=localStorage.getItem(n),e!==null&&!["light","dark","auto"].includes(e)&&(e=null,localStorage.removeItem(n))}catch{}let t=e||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");t==="auto"&&(t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),document.documentElement.setAttribute("data-bs-theme",t),document.documentElement.setAttribute("data-td-color-mode",e||"auto"),document.querySelectorAll('meta[name="theme-color"]').forEach(function(e){e.setAttribute("content",e.getAttribute("data-td-canvas-"+t))}),document.documentElement.classList.toggle("dark-mode",t==="dark"),document.documentElement.setAttribute("data-theme",t)})()</script><link rel=alternate type=text/markdown href=https://changediff.github.io/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/index.md><link rel=prev href=/2022/05/16/learning-network/><link rel=next href=/2022/05/06/iptables-howto/><meta name=robots content="index, follow"><link rel=icon href=/favicon.ico><link rel=icon href=/favicon-16x16.png type=image/png sizes=16x16><link rel=icon href=/favicon-32x32.png type=image/png sizes=32x32><link rel=apple-touch-icon href=/apple-touch-icon.png><title>使用hexo将博客迁移到GitHub Pages | changediff</title><meta name=description content="博客搭建和迁移 hexo的官网文档很详细，这里主要记载使用hexo+Github Pages过程中遇到的坑
+GitHub项目创建可参考《超详细Hexo+Github博客搭建小白教程》 如果是按照步骤1新建的项目，_config.yml中的url只需要填写网址即可，不用加上project # URL ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project' url: https://changediff.github.io permalink: :year/:month/:day/:title/ permalink_defaults: pretty_urls: trailing_index: true # Set to false to remove trailing 'index.html' from permalinks trailing_html: true # Set to false to remove trailing '.html' from permalinks 搭好之后就可以开始迁移了，不过我不打算将之前的文章搬过来了。知识常学常新嘛，这里就记录2022年3月之后的学习感悟吧。"><link rel=canonical href=https://changediff.github.io/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/><link rel=alternate hreflang=zh-CN href=https://changediff.github.io/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/><meta property="og:url" content="https://changediff.github.io/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/"><meta property="og:site_name" content="changediff"><meta property="og:title" content="使用hexo将博客迁移到GitHub Pages"><meta property="og:description" content="博客搭建和迁移 hexo的官网文档很详细，这里主要记载使用hexo+Github Pages过程中遇到的坑
+GitHub项目创建可参考《超详细Hexo+Github博客搭建小白教程》 如果是按照步骤1新建的项目，_config.yml中的url只需要填写网址即可，不用加上project # URL ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project' url: https://changediff.github.io permalink: :year/:month/:day/:title/ permalink_defaults: pretty_urls: trailing_index: true # Set to false to remove trailing 'index.html' from permalinks trailing_html: true # Set to false to remove trailing '.html' from permalinks 搭好之后就可以开始迁移了，不过我不打算将之前的文章搬过来了。知识常学常新嘛，这里就记录2022年3月之后的学习感悟吧。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="article:section" content="blog"><meta property="article:published_time" content="2022-05-09T16:25:28+08:00"><meta property="article:modified_time" content="2022-05-09T16:25:28+08:00"><meta property="article:tag" content="Hexo"><meta property="article:tag" content="GitHub Pages"><meta itemprop=name content="使用hexo将博客迁移到GitHub Pages"><meta itemprop=description content="博客搭建和迁移 hexo的官网文档很详细，这里主要记载使用hexo+Github Pages过程中遇到的坑
+GitHub项目创建可参考《超详细Hexo+Github博客搭建小白教程》 如果是按照步骤1新建的项目，_config.yml中的url只需要填写网址即可，不用加上project # URL ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project' url: https://changediff.github.io permalink: :year/:month/:day/:title/ permalink_defaults: pretty_urls: trailing_index: true # Set to false to remove trailing 'index.html' from permalinks trailing_html: true # Set to false to remove trailing '.html' from permalinks 搭好之后就可以开始迁移了，不过我不打算将之前的文章搬过来了。知识常学常新嘛，这里就记录2022年3月之后的学习感悟吧。"><meta itemprop=datePublished content="2022-05-09T16:25:28+08:00"><meta itemprop=dateModified content="2022-05-09T16:25:28+08:00"><meta itemprop=wordCount content="634"><meta itemprop=keywords content="Hexo,GitHub Pages"><meta name=twitter:card content="summary"><meta name=twitter:title content="使用hexo将博客迁移到GitHub Pages"><meta name=twitter:description content="博客搭建和迁移 hexo的官网文档很详细，这里主要记载使用hexo+Github Pages过程中遇到的坑
+GitHub项目创建可参考《超详细Hexo+Github博客搭建小白教程》 如果是按照步骤1新建的项目，_config.yml中的url只需要填写网址即可，不用加上project # URL ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project' url: https://changediff.github.io permalink: :year/:month/:day/:title/ permalink_defaults: pretty_urls: trailing_index: true # Set to false to remove trailing 'index.html' from permalinks trailing_html: true # Set to false to remove trailing '.html' from permalinks 搭好之后就可以开始迁移了，不过我不打算将之前的文章搬过来了。知识常学常新嘛，这里就记录2022年3月之后的学习感悟吧。"><link rel=preload href=/css/main.min.feb28f37d052e7dc8a0c1ab2e1addb76b6e1f271884b968587aab61b5b3e409f.css as=style integrity="sha256-/rKPN9BS59yKDBqy4a3bdrbh8nGIS5aFh6q2G1s+QJ8=" crossorigin=anonymous><link href=/css/fontawesome.min.d1b0898e80994c0e0be2e673debfd8c2e5eb8c0b96d55c483e1be19cb01e5d10.css rel=stylesheet integrity="sha256-0bCJjoCZTA4L4uZz3r/YwuXrjAuW1VxIPhvhnLAeXRA=" crossorigin=anonymous><link href=/css/main.min.feb28f37d052e7dc8a0c1ab2e1addb76b6e1f271884b968587aab61b5b3e409f.css rel=stylesheet integrity="sha256-/rKPN9BS59yKDBqy4a3bdrbh8nGIS5aFh6q2G1s+QJ8=" crossorigin=anonymous><script>(function(){var t,n,s,o,e=document.documentElement;e.setAttribute("data-td-shell-no-anim","");try{localStorage.getItem("td-shell-sidebar-collapsed")==="1"&&window.matchMedia("(min-width: 768px)").matches&&e.setAttribute("data-td-shell-sidebar","collapsed"),s=parseInt(localStorage.getItem("td-shell-sidebar-w"),10),s>0&&e.style.setProperty("--td-shell-sidebar-w",s+"px"),localStorage.getItem("td-shell-toc-collapsed")==="1"&&window.matchMedia("(min-width: 1200px)").matches&&e.setAttribute("data-td-shell-toc","collapsed"),t=localStorage.getItem("td-blog-index"),(t==="cards"||t==="list"||t==="table"||t==="gallery")&&e.setAttribute("data-td-blog-index",t),sessionStorage.getItem("td-kbd-zen")==="1"&&e.setAttribute("data-td-kbd-zen",""),n=localStorage.getItem("td-shell-article-w"),o=/^\d+$/.test(n||"")?parseInt(n,10):0,(n==="none"||o>=600)&&(e.setAttribute("data-td-shell-article-w",""),e.style.setProperty("--td-shell-article-w",n==="none"?"none":o+"px"))}catch{}})()</script></head><body class="td-page td-blog td-shell-chrome td-shell-chrome--navbar"><a class="td-skip-link d-print-none" href=#td-main-content>跳转到主要内容</a><header class="td-site-header d-print-none" data-td-header><div class=td-site-container><nav class=td-site-nav aria-label=主导航><a href=/ class=td-nav-brand data-td-navbar-route aria-label="changediff — 首页"><img src=/icons/logo.svg alt class=td-nav-logo width=22 height=22>
+<span class=td-nav-title>changediff</span></a><div class="td-nav-links td-nav-menu-zone"><a class="nav-link active" href=/blog/ data-td-navbar-level=0 data-td-navbar-kind=link data-td-navbar-route aria-label=博客 title=博客 data-td-navbar-region=desktop data-td-navbar-label=博客 data-td-navbar-icon=true data-td-navbar-external=false><i class="fa-solid fa-pen-nib" aria-hidden=true></i>
+<span class=td-navbar-entry__label>博客</span></a>
+<a class=nav-link href=/notes/ data-td-navbar-level=0 data-td-navbar-kind=link data-td-navbar-route aria-label=笔记 title=笔记 data-td-navbar-region=desktop data-td-navbar-label=笔记 data-td-navbar-icon=true data-td-navbar-external=false><i class="fa-solid fa-note-sticky" aria-hidden=true></i>
+<span class=td-navbar-entry__label>笔记</span></a>
+<a class=nav-link href=/wiki/ data-td-navbar-level=0 data-td-navbar-kind=link data-td-navbar-route aria-label=知识库 title=知识库 data-td-navbar-region=desktop data-td-navbar-label=知识库 data-td-navbar-icon=true data-td-navbar-external=false><i class="fa-solid fa-book-open" aria-hidden=true></i>
+<span class=td-navbar-entry__label>知识库</span></a><div class=td-nav-menu data-td-navbar-menu><a class="nav-link td-nav-menu__parent-link" href=/tags/ data-td-navbar-level=0 data-td-navbar-kind=link data-td-navbar-route aria-label=标签 title=标签 data-td-navbar-region=desktop data-td-navbar-label=标签 data-td-navbar-icon=true data-td-navbar-external=false aria-controls=td-navbar-desktop-%E6%A0%87%E7%AD%BE-3 aria-expanded=false><i class="fa-solid fa-link" aria-hidden=true></i>
+<span class=td-navbar-entry__label>标签</span></a><div class="td-nav-menu__panel td-nav-menu__panel--taxonomy" id=td-navbar-desktop-%E6%A0%87%E7%AD%BE-3 data-td-navbar-panel hidden><div class=td-navbar-taxonomy-tags data-td-taxonomy=tags><a class=td-navbar-taxonomy-tag href=/tags/linux/><span class=td-navbar-taxonomy-tag__name>Linux</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=6>6</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/docker/><span class=td-navbar-taxonomy-tag__name>Docker</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=2>2</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/hexo/><span class=td-navbar-taxonomy-tag__name>Hexo</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=2>2</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/macos/><span class=td-navbar-taxonomy-tag__name>macOS</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=2>2</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/wsl/><span class=td-navbar-taxonomy-tag__name>WSL</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=2>2</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E9%9D%A2%E8%AF%95/><span class=td-navbar-taxonomy-tag__name>面试</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=2>2</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/ai/><span class=td-navbar-taxonomy-tag__name>AI</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/algorithm/><span class=td-navbar-taxonomy-tag__name>Algorithm</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/ansible/><span class=td-navbar-taxonomy-tag__name>Ansible</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/apt/><span class=td-navbar-taxonomy-tag__name>Apt</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/centos/><span class=td-navbar-taxonomy-tag__name>CentOS</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/certbot/><span class=td-navbar-taxonomy-tag__name>Certbot</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/cidr/><span class=td-navbar-taxonomy-tag__name>Cidr</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/clockonscreen/><span class=td-navbar-taxonomy-tag__name>ClockOnScreen</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/cygwin/><span class=td-navbar-taxonomy-tag__name>Cygwin</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/debian/><span class=td-navbar-taxonomy-tag__name>Debian</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/devicemapper/><span class=td-navbar-taxonomy-tag__name>Devicemapper</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/dnsmasq/><span class=td-navbar-taxonomy-tag__name>Dnsmasq</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/epub/><span class=td-navbar-taxonomy-tag__name>Epub</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/etcd/><span class=td-navbar-taxonomy-tag__name>Etcd</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/github-pages/><span class=td-navbar-taxonomy-tag__name>GitHub Pages</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/iptables/><span class=td-navbar-taxonomy-tag__name>Iptables</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/k8s/><span class=td-navbar-taxonomy-tag__name>K8s</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/kernel-space/><span class=td-navbar-taxonomy-tag__name>Kernel-Space</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/kindle/><span class=td-navbar-taxonomy-tag__name>Kindle</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/kubernetes/><span class=td-navbar-taxonomy-tag__name>Kubernetes</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/load-test/><span class=td-navbar-taxonomy-tag__name>Load Test</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/mfa/><span class=td-navbar-taxonomy-tag__name>MFA</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/mobi/><span class=td-navbar-taxonomy-tag__name>Mobi</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/monitoring/><span class=td-navbar-taxonomy-tag__name>Monitoring</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/nginx/><span class=td-navbar-taxonomy-tag__name>Nginx</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/openclaw/><span class=td-navbar-taxonomy-tag__name>OpenClaw</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/openresty/><span class=td-navbar-taxonomy-tag__name>Openresty</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/overlay2/><span class=td-navbar-taxonomy-tag__name>Overlay2</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/prometheus/><span class=td-navbar-taxonomy-tag__name>Prometheus</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/rpi/><span class=td-navbar-taxonomy-tag__name>Rpi</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/rpm/><span class=td-navbar-taxonomy-tag__name>Rpm</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/runcatneo/><span class=td-navbar-taxonomy-tag__name>RunCatNeo</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/shell/><span class=td-navbar-taxonomy-tag__name>Shell</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/ssh/><span class=td-navbar-taxonomy-tag__name>SSH</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/tailscale/><span class=td-navbar-taxonomy-tag__name>Tailscale</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/union-filesystem/><span class=td-navbar-taxonomy-tag__name>Union Filesystem</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/user-space/><span class=td-navbar-taxonomy-tag__name>User-Space</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/windows/><span class=td-navbar-taxonomy-tag__name>Windows</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/wireguard/><span class=td-navbar-taxonomy-tag__name>WireGuard</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/zcode/><span class=td-navbar-taxonomy-tag__name>ZCode</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E5%85%AB%E8%82%A1%E6%96%87/><span class=td-navbar-taxonomy-tag__name>八股文</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E5%8D%9A%E5%AE%A2/><span class=td-navbar-taxonomy-tag__name>博客</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E5%AE%89%E5%85%A8/><span class=td-navbar-taxonomy-tag__name>安全</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E5%B1%80%E5%9F%9F%E7%BD%91/><span class=td-navbar-taxonomy-tag__name>局域网</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E5%B7%A5%E5%85%B7/><span class=td-navbar-taxonomy-tag__name>工具</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E6%8E%92%E5%BA%8F/><span class=td-navbar-taxonomy-tag__name>排序</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E6%95%88%E7%8E%87/><span class=td-navbar-taxonomy-tag__name>效率</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E6%97%A5%E5%B8%B8%E6%8A%98%E8%85%BE/><span class=td-navbar-taxonomy-tag__name>日常折腾</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E6%A0%91%E8%8E%93%E6%B4%BE/><span class=td-navbar-taxonomy-tag__name>树莓派</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E7%BB%8F%E9%AA%8C%E6%80%BB%E7%BB%93/><span class=td-navbar-taxonomy-tag__name>经验总结</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E7%BD%91%E7%BB%9C/><span class=td-navbar-taxonomy-tag__name>网络</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/><span class=td-navbar-taxonomy-tag__name>计算机网络</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span>
+</a><a class=td-navbar-taxonomy-tag href=/tags/%E9%95%9C%E5%83%8F%E6%BA%90/><span class=td-navbar-taxonomy-tag__name>镜像源</span>
+<span class=td-navbar-taxonomy-tag__count aria-label=1>1</span></a></div></div></div><a class=nav-link href=/more/ data-td-navbar-level=0 data-td-navbar-kind=link data-td-navbar-route aria-label=关于 title=关于 data-td-navbar-region=desktop data-td-navbar-label=关于 data-td-navbar-icon=true data-td-navbar-external=false><i class="fa-solid fa-user" aria-hidden=true></i>
+<span class=td-navbar-entry__label>关于</span></a><div class=td-nav-overflow data-td-nav-overflow hidden><button type=button class=td-nav-overflow__trigger data-td-nav-overflow-toggle aria-haspopup=true aria-expanded=false aria-controls=td-nav-overflow-panel title=更多导航 aria-label=更多导航><i class="td-shell-icon td-shell-icon--ellipsis fa-solid fa-ellipsis" aria-hidden=true></i></button><div class="td-nav-menu__panel td-nav-overflow__panel" id=td-nav-overflow-panel data-td-nav-overflow-panel hidden></div></div></div><div class="td-nav-links td-nav-util-zone"><button type=button class=td-nav-search-box data-td-shell-search-open title=搜索… aria-label=搜索… aria-controls=td-shell-search aria-expanded=false><i class="td-shell-icon td-shell-icon--search fa-solid fa-magnifying-glass" aria-hidden=true></i><span class=td-nav-search-box__hint>搜索…</span>
+<kbd class=td-nav-search-box__kbd aria-hidden=true>/</kbd></button><div class="td-appearance td-nav-appearance" data-td-appearance><button type=button class="td-appearance__trigger td-nav-util" data-td-appearance-trigger aria-haspopup=dialog aria-expanded=false aria-controls=td-appearance-navbar title=外观 aria-label=外观><span class=td-appearance__icon data-td-theme-icon><i class="td-shell-icon td-shell-icon--sun fa-solid fa-sun" aria-hidden=true></i><i class="td-shell-icon td-shell-icon--moon fa-solid fa-moon" aria-hidden=true></i><i class="td-shell-icon td-shell-icon--contrast fa-solid fa-circle-half-stroke" aria-hidden=true></i></span></button>
+<dialog class="td-appearance__panel td-appearance__panel--wide" id=td-appearance-navbar aria-label=外观><div class=td-appearance__head><span class=td-appearance__title aria-hidden=true>外观</span>
+<button type=button class=td-appearance__close data-td-appearance-close title=关闭外观设置 aria-label=关闭外观设置><i class="td-shell-icon td-shell-icon--x fa-solid fa-xmark" aria-hidden=true></i></button></div><fieldset class=td-appearance__group data-td-page-shortcut aria-keyshortcuts=T><legend class=td-appearance__legend>风格 <span class=td-appearance__key aria-hidden=true>(T)</span></legend><div class="td-appearance__presets td-appearance__presets--3"><label class=td-appearance__preset title=默认><input class=td-appearance__input type=radio name=td-preset-navbar value=paper data-td-preset-value=paper data-td-canvas-light=#f7f6f3 data-td-canvas-dark=#161513 checked>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--paper" aria-hidden=true><i class="td-shell-icon td-shell-icon--file-lines fa-solid fa-file-lines" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Paper</span><span class=visually-hidden> (默认)</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-navbar value=slate data-td-preset-value=slate data-td-canvas-light=#f1f4f8 data-td-canvas-dark=#0b1119>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--slate" aria-hidden=true><i class="td-shell-icon td-shell-icon--layers fa-solid fa-layer-group" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Slate</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-navbar value=github data-td-preset-value=github data-td-canvas-light=#ffffff data-td-canvas-dark=#0d1117>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--github" aria-hidden=true><i class="td-shell-icon td-shell-icon--github fa-brands fa-github" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>GitHub</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-navbar value=ink data-td-preset-value=ink data-td-canvas-light=#f3ead7 data-td-canvas-dark=#1b1730>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--ink" aria-hidden=true><i class="td-shell-icon td-shell-icon--pen-nib fa-solid fa-pen-nib" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Ink</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-navbar value=news data-td-preset-value=news data-td-canvas-light=#f0eee8 data-td-canvas-dark=#0f0f0f>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--news" aria-hidden=true><i class="td-shell-icon td-shell-icon--newspaper fa-solid fa-newspaper" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>News</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-navbar value=terminal data-td-preset-value=terminal data-td-canvas-light=#f4f5f2 data-td-canvas-dark=#050806>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--terminal" aria-hidden=true><i class="td-shell-icon td-shell-icon--terminal fa-solid fa-terminal" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Terminal</span></span></span></label></div></fieldset><fieldset class=td-appearance__group data-td-page-shortcut aria-keyshortcuts=Y><legend class=td-appearance__legend>明暗 <span class=td-appearance__key aria-hidden=true>(Y)</span></legend><div class=td-appearance__modes><label class=td-appearance__mode><input class=td-appearance__input type=radio name=td-mode-navbar value=light data-bs-theme-value=light>
+<span class=td-appearance__segment><i class="td-shell-icon td-shell-icon--sun fa-solid fa-sun" aria-hidden=true></i><span>浅色</span>
+</span></label><label class=td-appearance__mode><input class=td-appearance__input type=radio name=td-mode-navbar value=dark data-bs-theme-value=dark>
+<span class=td-appearance__segment><i class="td-shell-icon td-shell-icon--moon fa-solid fa-moon" aria-hidden=true></i><span>深色</span>
+</span></label><label class=td-appearance__mode><input class=td-appearance__input type=radio name=td-mode-navbar value=auto data-bs-theme-value=auto checked>
+<span class=td-appearance__segment><i class="td-shell-icon td-shell-icon--contrast fa-solid fa-circle-half-stroke" aria-hidden=true></i><span>系统</span></span></label></div></fieldset><p class=td-appearance__note data-td-appearance-note hidden>浏览器未保存设置，此选择仅在当前页面有效。</p></dialog></div><a href=https://github.com/changediff/blog class=td-nav-github target=_blank rel="noopener noreferrer" title=GitHub aria-label=GitHub><i class="td-shell-icon td-shell-icon--github fa-brands fa-github" aria-hidden=true></i></a><button class="td-nav-util td-site-nav__menu-toggle" type=button data-td-shell-drawer-open title=打开导航 aria-label=打开导航 aria-controls=td-shell-sidebar aria-expanded=false><i class="td-shell-icon td-shell-icon--menu fa-solid fa-bars" aria-hidden=true></i></button></div></nav></div></header><div class="container-fluid td-outer"><div class="td-main td-shell-layout td-shell-layout--w-normal" style=--td-shell-sidebar-min:220px;--td-shell-sidebar-max:480px><aside id=td-shell-sidebar class="td-shell-sidebar d-print-none"><div class=td-shell-sidebar__panel><div class=td-shell-sidebar__header><div class=td-shell-sidebar__brand-row><a class=td-shell-sidebar__brand href=/ aria-label="changediff — 首页"><img src=/icons/logo.svg alt width=20 height=20>
+<span class=td-shell-wordmark>changediff</span>
+</a><button type=button class="td-shell-iconbtn td-shell-sidebar__search" data-td-shell-search-open title=搜索… aria-label=搜索… aria-controls=td-shell-search aria-expanded=false><i class="td-shell-icon td-shell-icon--search fa-solid fa-magnifying-glass" aria-hidden=true></i></button>
+<button type=button class="td-shell-iconbtn td-shell-sidebar__collapse" data-td-shell-sidebar-toggle title=收起侧栏 aria-label=收起侧栏><i class="td-shell-icon td-shell-icon--panel-left fa-solid fa-table-columns" aria-hidden=true></i></button></div><div class="td-shell-sidebar__header-row td-shell-sidebar__header-row--drawer-only"><button type=button class="td-shell-search-btn td-shell-search-btn--drawer" data-td-shell-search-open aria-controls=td-shell-search aria-expanded=false>
+<i class="td-shell-icon td-shell-icon--search fa-solid fa-magnifying-glass" aria-hidden=true></i>
+<span class=td-shell-search-btn__label>搜索…</span>
+<span class=td-shell-search-btn__keys aria-hidden=true><kbd>/</kbd></span>
+</button>
+<button type=button class="td-shell-iconbtn td-shell-sidebar__close" data-td-shell-drawer-close aria-label=关闭导航 aria-controls=td-shell-sidebar><i class="td-shell-icon td-shell-icon--x fa-solid fa-xmark" aria-hidden=true></i></button></div><div class=td-shell-root><button type=button class=td-shell-root__trigger data-td-shell-root-toggle aria-haspopup=true aria-expanded=false aria-label="博客 · 选择栏目">
+<span class=td-shell-root__icon><i class="fa-solid fa-pen-nib" aria-hidden=true></i></span>
+<span class=td-shell-root__title>博客</span>
+<i class="td-shell-icon td-shell-icon--chevrons-up-down fa-solid fa-sort" aria-hidden=true></i></button><div class=td-shell-root__pop hidden><a class="td-shell-root__item td-is-active" href=/blog/ aria-current=page><span class=td-shell-root__icon><i class="fa-solid fa-pen-nib" aria-hidden=true></i></span>
+<span class=td-shell-root__meta><span class=td-shell-root__item-title>博客</span>
+<span class=td-shell-root__item-desc>技术、运维、折腾与生活，从 2022 年写到现在</span>
+</span><span class=td-shell-root__check><i class="td-shell-icon td-shell-icon--check fa-solid fa-check" aria-hidden=true></i></span>
+</a><a class=td-shell-root__item href=/notes/><span class=td-shell-root__icon><i class="fa-solid fa-note-sticky" aria-hidden=true></i></span>
+<span class=td-shell-root__meta><span class=td-shell-root__item-title>笔记</span>
+<span class=td-shell-root__item-desc>好记性不如烂笔头：HTTPS、负载均衡、Linux 与 macOS 的零散记录</span>
+</span><span class="td-shell-root__check td-is-hidden"><i class="td-shell-icon td-shell-icon--check fa-solid fa-check" aria-hidden=true></i></span>
+</a><a class=td-shell-root__item href=/more/><span class=td-shell-root__icon><i class="fa-solid fa-user" aria-hidden=true></i></span>
+<span class=td-shell-root__meta><span class=td-shell-root__item-title>关于我</span>
+<span class=td-shell-root__item-desc>运维工程师@杭州，记录技术、折腾与生活</span>
+</span><span class="td-shell-root__check td-is-hidden"><i class="td-shell-icon td-shell-icon--check fa-solid fa-check" aria-hidden=true></i></span>
+</a><a class=td-shell-root__item href=/wiki/><span class=td-shell-root__icon><i class="fa-solid fa-book-open" aria-hidden=true></i></span>
+<span class=td-shell-root__meta><span class=td-shell-root__item-title>知识库</span>
+<span class=td-shell-root__item-desc>按主题整理的系统知识与命令笔记</span>
+</span><span class="td-shell-root__check td-is-hidden"><i class="td-shell-icon td-shell-icon--check fa-solid fa-check" aria-hidden=true></i></span></a></div></div></div><div class=td-shell-sidebar__viewport data-td-shell-sidebar-scroll><div id=td-sidebar-menu class=td-shell-tree-wrap><nav class=td-shell-tree id=td-section-nav aria-label=章节导航 data-td-sidebar-icon-policy=groups data-td-sidebar-root-id=/blog/><ul class="td-shell-tree__list td-shell-tree__list--0"><li class="td-shell-tree__item td-has-child td-active-path td-shell-tree__item--root" id=m-blog-li><div class="td-shell-tree__row td-shell-tree__row--root"><a href=/blog/ title=博客 class=td-shell-tree__link id=m-blog><i class="fa-solid fa-pen-nib" aria-hidden=true></i><span>博客</span></a></div><div id=m-blog-children class="td-shell-tree__children td-shell-tree__children--static"><div class=td-shell-tree__children-inner><ul class="td-shell-tree__list td-shell-tree__list--1"><li class="td-shell-tree__item td-leaf" id=m-20260921zcode-internal-mirror-li><div class=td-shell-tree__row><a href=/2026/09/21/zcode-internal-mirror/ title="自建 ZCode 内部 mirror：mirrors.changediff.top 与 apt 源落地记录" class=td-shell-tree__link id=m-20260921zcode-internal-mirror><span>自建 ZCode 内部 mirror：mirrors.changediff.top 与 apt 源落地记录</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20260901macos-weekend-tools-li><div class=td-shell-tree__row><a href=/2026/09/01/macos-weekend-tools/ title="周末做了两个 macOS 小工具：桌面悬浮时钟 & 菜单栏双猫" class=td-shell-tree__link id=m-20260901macos-weekend-tools><span>周末做了两个 macOS 小工具：桌面悬浮时钟 & 菜单栏双猫</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20260311openclaw-xiaolongxia-incident-li><div class=td-shell-tree__row><a href=/2026/03/11/openclaw-xiaolongxia-incident/ title=一次小龙虾事件带来的教训 class=td-shell-tree__link id=m-20260311openclaw-xiaolongxia-incident><span>一次小龙虾事件带来的教训</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20260308tailscale-peer-relays-ga-li><div class=td-shell-tree__row><a href=/2026/03/08/tailscale-peer-relays-ga/ title="【翻译】Tailscale Peer Relays 正式发布" class=td-shell-tree__link id=m-20260308tailscale-peer-relays-ga><span>【翻译】Tailscale Peer Relays 正式发布</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20260307ssh-key-mfa-debian-li><div class=td-shell-tree__row><a href=/2026/03/07/ssh-key-mfa-debian/ title="Debian SSH 配置密钥 + MFA 双重认证指南" class=td-shell-tree__link id=m-20260307ssh-key-mfa-debian><span>Debian SSH 配置密钥 + MFA 双重认证指南</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20260307blog-management-thoughts-li><div class=td-shell-tree__row><a href=/2026/03/07/blog-management-thoughts/ title=博客维护与管理心得 class=td-shell-tree__link id=m-20260307blog-management-thoughts><span>博客维护与管理心得</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20230814upstream-timecost-simulate-with-openresty-li><div class=td-shell-tree__row><a href=/2023/08/14/upstream-timecost-simulate-with-openresty/ title=压测中使用openresty作为upstream来业务耗时 class=td-shell-tree__link id=m-20230814upstream-timecost-simulate-with-openresty><span>压测中使用openresty作为upstream来业务耗时</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20230415rpi-airplay-li><div class=td-shell-tree__row><a href=/2023/04/15/rpi-airplay/ title=树莓派Airplay将有线音箱变成WiFi音箱 class=td-shell-tree__link id=m-20230415rpi-airplay><span>树莓派Airplay将有线音箱变成WiFi音箱</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20230319etcd-ops-li><div class=td-shell-tree__row><a href=/2023/03/19/etcd-ops/ title=etcd运维踩坑记录 class=td-shell-tree__link id=m-20230319etcd-ops><span>etcd运维踩坑记录</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20221031kindle-howto-li><div class=td-shell-tree__row><a href=/2022/10/31/kindle-howto/ title=Kindle使用笔记 class=td-shell-tree__link id=m-20221031kindle-howto><span>Kindle使用笔记</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20221006windows-work-env-setup-li><div class=td-shell-tree__row><a href=/2022/10/06/windows-work-env-setup/ title=Windows10(2009)工作环境配置 class=td-shell-tree__link id=m-20221006windows-work-env-setup><span>Windows10(2009)工作环境配置</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220920dnsmasq-in-docker-li><div class=td-shell-tree__row><a href=/2022/09/20/dnsmasq-in-docker/ title=dnsmasq容器部署折腾 class=td-shell-tree__link id=m-20220920dnsmasq-in-docker><span>dnsmasq容器部署折腾</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220825notes-on-wsl-li><div class=td-shell-tree__row><a href=/2022/08/25/notes-on-wsl/ title=Windows上的shell环境折腾笔记 class=td-shell-tree__link id=m-20220825notes-on-wsl><span>Windows上的shell环境折腾笔记</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220817cidr-li><div class=td-shell-tree__row><a href=/2022/08/17/cidr/ title=cidr网段划分笔记 class=td-shell-tree__link id=m-20220817cidr><span>cidr网段划分笔记</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220803algorithm-interview-li><div class=td-shell-tree__row><a href=/2022/08/03/algorithm-interview/ title=算法复杂度计算 class=td-shell-tree__link id=m-20220803algorithm-interview><span>算法复杂度计算</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220803what-is-overlay2-li><div class=td-shell-tree__row><a href=/2022/08/03/what-is-overlay2/ title=overlay2笔记 class=td-shell-tree__link id=m-20220803what-is-overlay2><span>overlay2笔记</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220621user-space-kernel-space-li><div class=td-shell-tree__row><a href=/2022/06/21/user-space-kernel-space/ title=理解用户空间与内核空间 class=td-shell-tree__link id=m-20220621user-space-kernel-space><span>理解用户空间与内核空间</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220518uninstall-wuying-li><div class=td-shell-tree__row><a href=/2022/05/18/uninstall-wuying/ title=卸载无影云桌面以及相关插件 class=td-shell-tree__link id=m-20220518uninstall-wuying><span>卸载无影云桌面以及相关插件</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220516learning-network-li><div class=td-shell-tree__row><a href=/2022/05/16/learning-network/ title=计算机网络学习笔记 class=td-shell-tree__link id=m-20220516learning-network><span>计算机网络学习笔记</span></a></div></li><li class="td-shell-tree__item td-leaf td-active-path" id=m-20220509migrate-my-blog-to-github-pages-with-hexo-li><div class="td-shell-tree__row td-shell-active"><a href=/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/ aria-current=page title="使用hexo将博客迁移到GitHub Pages" class="td-shell-tree__link active" id=m-20220509migrate-my-blog-to-github-pages-with-hexo><span>使用hexo将博客迁移到GitHub Pages</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220506iptables-howto-li><div class=td-shell-tree__row><a href=/2022/05/06/iptables-howto/ title=iptables入门笔记 class=td-shell-tree__link id=m-20220506iptables-howto><span>iptables入门笔记</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20220417rpm-backports-li><div class=td-shell-tree__row><a href=/2022/04/17/rpm-backports/ title=CentOS7升级systemd版本到416.1 class=td-shell-tree__link id=m-20220417rpm-backports><span>CentOS7升级systemd版本到416.1</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20210228rpi4b-usb-boot-li><div class=td-shell-tree__row><a href=/2021/02/28/rpi4b-usb-boot/ title=从外接USB设备启动树莓派4b class=td-shell-tree__link id=m-20210228rpi4b-usb-boot><span>从外接USB设备启动树莓派4b</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-20210209use-kube-sate-metrics-for-service-discovery-li><div class=td-shell-tree__row><a href=/2021/02/09/use-kube-sate-metrics-for-service-discovery/ title=利用kube-state-metrics自动生成prometheus的配置文件 class=td-shell-tree__link id=m-20210209use-kube-sate-metrics-for-service-discovery><span>利用kube-state-metrics自动生成prometheus的配置文件</span></a></div></li><li class="td-shell-tree__item td-leaf" id=m-19700101hello-world-li><div class=td-shell-tree__row><a href=/1970/01/01/hello-world/ title="Hello World" class=td-shell-tree__link id=m-19700101hello-world><span>Hello World</span></a></div></li></ul></div></div></li></ul></nav></div><div class=td-shell-sidebar__aside data-td-shell-aside-slot hidden></div></div><div class=td-shell-sidebar__resizer data-td-shell-resizer aria-hidden=true></div></div></aside><div class="td-shell-drawer-backdrop d-md-none d-print-none" data-td-shell-drawer-close></div><div class="td-shell-float d-print-none"><button type=button class=td-shell-iconbtn data-td-shell-sidebar-toggle title=展开侧栏 aria-label=展开侧栏><i class="td-shell-icon td-shell-icon--panel-left fa-solid fa-table-columns" aria-hidden=true></i></button></div><main id=td-main-content class=td-shell-main tabindex=-1><article class=td-shell-article><div class="td-shell-topline td-shell-topline--actions-only"><span class=td-shell-topline__spacer></span><div class="td-page-actions d-print-none" data-td-page-actions data-td-page-context data-td-t-copied="已复制 Markdown" data-td-t-copy-error="无法复制 Markdown"><div class=td-page-actions__group><button type=button class=td-page-actions__primary data-td-action=copy_markdown data-td-url=/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/index.md title="复制 Markdown" aria-label="复制 Markdown">
+<span class=td-page-actions__icon><i class="td-shell-icon td-shell-icon--copy fa-regular fa-copy" aria-hidden=true></i></span>
+<span class="td-page-actions__icon td-page-actions__icon--done"><i class="td-shell-icon td-shell-icon--check fa-solid fa-check" aria-hidden=true></i></span>
+</button>
+<button type=button class=td-page-actions__toggle data-td-page-actions-toggle aria-expanded=false aria-controls=td-page-actions-menu title=操作 aria-label=操作><i class="td-shell-icon td-shell-icon--chevron-down fa-solid fa-angle-down" aria-hidden=true></i></button></div><ul class=td-page-actions__menu id=td-page-actions-menu data-td-page-actions-menu aria-label=操作><li><button type=button class=td-page-actions__item data-td-action=copy_markdown data-td-url=/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/index.md>
+<i class="fa-regular fa-copy" aria-hidden=true></i><span>复制 Markdown</span></button></li><li><a class=td-page-actions__item data-td-action=view_markdown href=/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/index.md target=_blank rel=noopener><i class="fa-brands fa-markdown" aria-hidden=true></i><span>查看 Markdown 源码</span></a></li><li><a class=td-page-actions__item data-td-action=view_history href=https://github.com/changediff/blog/commits/main/content/blog/migrate-my-blog-to-github-pages-with-hexo/index.md target=_blank rel=noopener><i class="fa-solid fa-clock-rotate-left" aria-hidden=true></i><span>查看编辑历史</span></a></li><li class=td-page-actions__separator role=separator></li><li><a class=td-page-actions__item data-td-action=edit_page href=https://github.com/changediff/blog/edit/main/content/blog/migrate-my-blog-to-github-pages-with-hexo/index.md target=_blank rel=noopener><i class="fa-solid fa-pencil" aria-hidden=true></i><span>编辑当前页面</span></a></li><li><a class=td-page-actions__item data-td-action=create_child_page href="https://github.com/changediff/blog/new/main/content/blog/migrate-my-blog-to-github-pages-with-hexo?filename=change-me.md&amp;value=---%0Atitle%3A+%22Long+Page+Title%22%0AlinkTitle%3A+%22Short+Nav+Title%22%0Aweight%3A+100%0Adescription%3A+%3E-%0A+++++Page+description+for+heading+and+indexes.%0A---%0A%0A%23%23+Heading%0A%0AEdit+this+template+to+create+your+new+page.%0A%0A%2A+Give+it+a+good+name%2C+ending+in+%60.md%60+-+e.g.+%60get-started.md%60%0A%2A+Edit+the+%22front+matter%22+section+at+the+top+of+the+page+%28weight+controls+how+its+ordered+amongst+other+pages+in+the+same+directory%3B+lowest+number+first%29.%0A%2A+Add+a+good+commit+message+at+the+bottom+of+the+page+%28%3C80+characters%3B+use+the+extended+description+field+for+more+detail%29.%0A%2A+Create+a+new+branch+so+you+can+preview+your+new+file+and+request+a+review+via+Pull+Request.%0A" target=_blank rel=noopener><i class="fa-solid fa-file-circle-plus" aria-hidden=true></i><span>添加子页面</span></a></li><li><a class=td-page-actions__item data-td-action=create_issue href="https://github.com/changediff/blog/issues/new?title=%E4%BD%BF%E7%94%A8hexo%E5%B0%86%E5%8D%9A%E5%AE%A2%E8%BF%81%E7%A7%BB%E5%88%B0GitHub+Pages" target=_blank rel=noopener><i class="fa-solid fa-circle-question" aria-hidden=true></i><span>提交文档议题</span></a></li><li><a class=td-page-actions__item data-td-action=print_section href=/_print/blog/><i class="fa-solid fa-print" aria-hidden=true></i><span>打印完整章节</span></a></li></ul><span class=visually-hidden role=status aria-live=polite aria-atomic=true data-td-page-context-status></span></div></div><div class=td-content><div class=td-page-heading><h1>使用hexo将博客迁移到GitHub Pages</h1></div><div class=td-article-info><time class=td-article-info__date datetime=2022-05-09>2022-05-09</time> <span class=td-article-info__sep aria-hidden=true>&#183;</span> 发布于 <a class=td-article-info__section href=/blog/>博客</a></div><header class=td-article-meta><div class="taxonomy td-taxonomy-terms-article taxo-categories" role=group aria-label=分类><ul class=td-taxonomy-terms><li><a class="td-badge td-badge--solid" href=https://changediff.github.io/categories/%E8%BF%90%E7%BB%B4/><i class="fa-solid fa-folder" aria-hidden=true></i>运维</a></li></ul></div><div class="taxonomy td-taxonomy-terms-article taxo-tags" role=group aria-label=标签><ul class=td-taxonomy-terms><li><a class="td-badge td-badge--solid" href=https://changediff.github.io/tags/hexo/><i class="fa-solid fa-tag" aria-hidden=true></i>Hexo</a></li><li><a class="td-badge td-badge--solid" href=https://changediff.github.io/tags/github-pages/><i class="fa-solid fa-tag" aria-hidden=true></i>GitHub Pages</a></li></ul></div></header><h2 id=博客搭建和迁移>博客搭建和迁移<a class=td-heading-self-link href=#%e5%8d%9a%e5%ae%a2%e6%90%ad%e5%bb%ba%e5%92%8c%e8%bf%81%e7%a7%bb aria-label=链接到此标题></a></h2><p>hexo的<a href=https://hexo.io/zh-cn/docs/setup>官网文档</a>很详细，这里主要记载使用<code>hexo+Github Pages</code>过程中遇到的坑</p><ol><li>GitHub项目创建可参考<a href=https://zhuanlan.zhihu.com/p/35668237>《超详细Hexo+Github博客搭建小白教程》</a></li><li>如果是按照步骤1新建的项目，<code>_config.yml</code>中的<code>url</code>只需要填写网址即可，不用加上project</li></ol><div class="td-code td-code--untitled" id=td-code-6bfc8735-fence-0 data-td-code data-td-code-auto-id data-td-language=yaml data-td-line-count=8><div class="td-code__utilities td-code__utilities--compact"><button class=td-code__copy type=button hidden data-td-code-copy data-td-code-target=td-code-6bfc8735-fence-0 data-td-copy-mode=all data-td-label-copy=复制代码 data-td-label-copied=已复制 data-td-label-error=复制失败 aria-label=复制代码 title=复制代码>
+<i class="fa-regular fa-copy" aria-hidden=true></i></button></div><div class=td-code__viewport id=td-code-6bfc8735-fence-0-viewport data-td-code-viewport><div class=highlight><pre tabindex=0 class=chroma><code class=language-yaml data-lang=yaml><span class=line><span class=cl><span class=c># URL</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=c>## Set your site url here. For example, if you use GitHub Page, set url as &#39;https://username.github.io/project&#39;</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=nt>url</span><span class=p>:</span><span class=w> </span><span class=l>https://changediff.github.io</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=nt>permalink</span><span class=p>:</span><span class=w> </span><span class=p>:</span><span class=l>year/:month/:day/:title/</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=nt>permalink_defaults</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=nt>pretty_urls</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>trailing_index</span><span class=p>:</span><span class=w> </span><span class=kc>true</span><span class=w> </span><span class=c># Set to false to remove trailing &#39;index.html&#39; from permalinks</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>trailing_html</span><span class=p>:</span><span class=w> </span><span class=kc>true</span><span class=w> </span><span class=c># Set to false to remove trailing &#39;.html&#39; from permalinks</span></span></span></code></pre></div></div><span class=visually-hidden role=status aria-live=polite data-td-code-status></span></div><p>搭好之后就可以开始迁移了，不过我不打算将<a href=https://www.cnblogs.com/carlsplace/>之前的文章</a>搬过来了。知识常学常新嘛，这里就记录2022年3月之后的学习感悟吧。</p><h2 id=博客主题选择>博客主题选择<a class=td-heading-self-link href=#%e5%8d%9a%e5%ae%a2%e4%b8%bb%e9%a2%98%e9%80%89%e6%8b%a9 aria-label=链接到此标题></a></h2><p>推荐两个主题one-paper和stellar，功能界面不华丽，但是很适合用来专注写作</p><h3 id=one-paper>one-paper<a class=td-heading-self-link href=#one-paper aria-label=链接到此标题></a></h3><p><a href=https://github.com/zheli-design/hexo-theme-one-paper>one-paper</a>是一个很干净纯粹的阅读主题，界面很有设计感，不过目前功能很少，可以关注一波作者的更新。</p><p>具体使用方法参考官方链接即可，默认的配置只有文章和关于。</p><div class="td-code td-code--untitled" id=td-code-6bfc8735-fence-1 data-td-code data-td-code-auto-id data-td-language data-td-line-count=4><div class="td-code__utilities td-code__utilities--compact"><button class=td-code__copy type=button hidden data-td-code-copy data-td-code-target=td-code-6bfc8735-fence-1 data-td-copy-mode=all data-td-label-copy=复制代码 data-td-label-copied=已复制 data-td-label-error=复制失败 aria-label=复制代码 title=复制代码>
+<i class="fa-regular fa-copy" aria-hidden=true></i></button></div><div class=td-code__viewport id=td-code-6bfc8735-fence-1-viewport data-td-code-viewport><pre tabindex=0><code>menu:
+  首页: /
+  归档: /archives
+  关于: /about</code></pre></div><span class=visually-hidden role=status aria-live=polite data-td-code-status></span></div><img class=td-image src=https://raw.githubusercontent.com/zheli-design/hexo-theme-one-paper/main/source/img/one-paper.png alt=one-paper data-td-image-zoom loading=lazy decoding=async><h3 id=stellar>stellar<a class=td-heading-self-link href=#stellar aria-label=链接到此标题></a></h3><p><a href=https://xaoxuu.com/wiki/stellar/#start>stellar</a>是一个内置 wiki 系统的 hexo 主题，拥有简约而精美的视觉设计和丰富又灵活的标签插件。
+<img src=/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/stellar.png alt=stellar width=1037 height=1049 loading=lazy decoding=async></p><h2 id=使用技巧>使用技巧<a class=td-heading-self-link href=#%e4%bd%bf%e7%94%a8%e6%8a%80%e5%b7%a7 aria-label=链接到此标题></a></h2><h3 id=插入图片>插入图片<a class=td-heading-self-link href=#%e6%8f%92%e5%85%a5%e5%9b%be%e7%89%87 aria-label=链接到此标题></a></h3><ol><li>安装markdown插件</li></ol><div class="td-code td-code--untitled" id=td-code-6bfc8735-fence-2 data-td-code data-td-code-auto-id data-td-language data-td-line-count=1><div class="td-code__utilities td-code__utilities--compact"><button class=td-code__copy type=button hidden data-td-code-copy data-td-code-target=td-code-6bfc8735-fence-2 data-td-copy-mode=all data-td-label-copy=复制代码 data-td-label-copied=已复制 data-td-label-error=复制失败 aria-label=复制代码 title=复制代码>
+<i class="fa-regular fa-copy" aria-hidden=true></i></button></div><div class=td-code__viewport id=td-code-6bfc8735-fence-2-viewport data-td-code-viewport><pre tabindex=0><code>npm install hexo-renderer-marked --save</code></pre></div><span class=visually-hidden role=status aria-live=polite data-td-code-status></span></div><ol start=2><li><code>.config.yml</code>中打开图片路径配置</li></ol><div class="td-code td-code--untitled" id=td-code-6bfc8735-fence-3 data-td-code data-td-code-auto-id data-td-language data-td-line-count=4><div class="td-code__utilities td-code__utilities--compact"><button class=td-code__copy type=button hidden data-td-code-copy data-td-code-target=td-code-6bfc8735-fence-3 data-td-copy-mode=all data-td-label-copy=复制代码 data-td-label-copied=已复制 data-td-label-error=复制失败 aria-label=复制代码 title=复制代码>
+<i class="fa-regular fa-copy" aria-hidden=true></i></button></div><div class=td-code__viewport id=td-code-6bfc8735-fence-3-viewport data-td-code-viewport><pre tabindex=0><code>post_asset_folder: true
+marked:
+  prependRoot: true
+  postAsset: true</code></pre></div><span class=visually-hidden role=status aria-live=polite data-td-code-status></span></div><ol start=3><li>插入图片的时候注意语法，<strong>只填写图片文件名</strong>，图片放在和md同级的资源目录中</li></ol><div class="td-code td-code--untitled" id=td-code-6bfc8735-fence-4 data-td-code data-td-code-auto-id data-td-language data-td-line-count=2><div class="td-code__utilities td-code__utilities--compact"><button class=td-code__copy type=button hidden data-td-code-copy data-td-code-target=td-code-6bfc8735-fence-4 data-td-copy-mode=all data-td-label-copy=复制代码 data-td-label-copied=已复制 data-td-label-error=复制失败 aria-label=复制代码 title=复制代码>
+<i class="fa-regular fa-copy" aria-hidden=true></i></button></div><div class=td-code__viewport id=td-code-6bfc8735-fence-4-viewport data-td-code-viewport><pre tabindex=0><code># migrate-my-blog-to-github-pages-with-hexo/test-img.png
+![我是一张图片](flow_chart.png)</code></pre></div><span class=visually-hidden role=status aria-live=polite data-td-code-status></span></div><img class=td-image src=/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/test-img.png alt=我是一张图片 width=626 height=200 data-td-image-zoom loading=lazy decoding=async><p><strong>后遗症：本地无法正常渲染预览markdown</strong></p><h2 id=end>end<a class=td-heading-self-link href=#end aria-label=链接到此标题></a></h2><p>至此，虽然有点小瑕疵，我的博客发布流程全部迁移到了GitHub pages上面，可以愉快地使用<code>vscode+git</code>来写博客啦~</p><div class=td-page-end><section class=td-page-annotation data-td-page-annotation aria-label=页面信息><div class=td-page-meta__footer><div class="td-page-meta__item td-page-meta__lastmod"><span class=td-page-meta__icon><i class="fa-solid fa-clock-rotate-left" aria-hidden=true></i></span>
+<span>最后修改 2022-05-09</span></div></div></section><nav class="td-pager d-print-none" data-td-pager aria-label="上一页 / 下一页"><a class="td-pager__link td-pager__link--prev" href=/2022/05/16/learning-network/ aria-label="上一页 - 计算机网络学习笔记" title=计算机网络学习笔记 data-td-pager-prev><span class=td-pager__arrow aria-hidden=true>←</span><span class=td-pager__title dir=auto>计算机网络学习笔记</span>
+</a><a class="td-pager__link td-pager__link--next" href=/2022/05/06/iptables-howto/ aria-label="下一页 - iptables入门笔记" title=iptables入门笔记 data-td-pager-next><span class=td-pager__title dir=auto>iptables入门笔记</span><span class=td-pager__arrow aria-hidden=true>→</span></a></nav></div></div></article></main><aside class="td-shell-toc d-print-none" aria-label=目录><div class=td-shell-toc__panel><div class=td-shell-aside data-td-shell-aside><div class="td-shell-aside-group td-shell-aside-group--toc"><div class=td-shell-aside-group__row><button type=button class=td-shell-aside-group__rail-toggle data-td-shell-right-toggle title=隐藏目录 aria-label=隐藏目录><i class="td-shell-icon td-shell-icon--menu fa-solid fa-bars" aria-hidden=true></i></button>
+<button type=button class="td-shell-tree__row td-shell-aside-group__head" data-td-shell-tree-toggle data-td-shell-aside-keep-open aria-expanded=true aria-controls=td-shell-aside-toc aria-label="收起章节: 目录" data-td-label-expand="展开章节: 目录" data-td-label-collapse="收起章节: 目录"><span class="td-shell-aside-group__icon td-shell-aside-group__icon--toc" aria-hidden=true><i class="td-shell-icon td-shell-icon--menu fa-solid fa-bars" aria-hidden=true></i></span>
+<span class=td-shell-aside-group__title>目录</span>
+<span class=td-shell-tree__chevron aria-hidden=true><i class="td-shell-icon td-shell-icon--chevron-down fa-solid fa-angle-down" aria-hidden=true></i></span></button></div><div id=td-shell-aside-toc class="td-shell-tree__children td-is-open"><div class=td-shell-tree__children-inner><div class=td-shell-toc__inner data-proofer-ignore><div class=td-shell-toc__body id=td-shell-toc-body><nav id=TableOfContents><ul><li><a href=#博客搭建和迁移>博客搭建和迁移</a></li><li><a href=#博客主题选择>博客主题选择</a><ul><li><a href=#one-paper>one-paper</a></li><li><a href=#stellar>stellar</a></li></ul></li><li><a href=#使用技巧>使用技巧</a><ul><li><a href=#插入图片>插入图片</a></li></ul></li><li><a href=#end>end</a></li></ul></nav></div></div></div></div></div><div class="td-shell-aside-group td-shell-tags-cloud" data-td-taxonomy=categories data-td-taxonomy-root=/blog/><button type=button class="td-shell-tree__row td-shell-aside-group__head td-shell-tags-cloud__head" data-td-shell-tree-toggle aria-expanded=true aria-controls=td-shell-taxonomy-categories-blog-children aria-label="收起章节: 分类" data-td-label-expand="展开章节: 分类" data-td-label-collapse="收起章节: 分类">
+<span class=td-shell-aside-group__icon><i class="fa-solid fa-folder-open" aria-hidden=true></i></span>
+<span class="td-shell-aside-group__title td-shell-tags-cloud__title">分类</span>
+<span class=td-shell-tree__chevron aria-hidden=true><i class="td-shell-icon td-shell-icon--chevron-down fa-solid fa-angle-down" aria-hidden=true></i></span></button><div id=td-shell-taxonomy-categories-blog-children class="td-shell-tree__children td-is-open"><div class=td-shell-tree__children-inner><div class=td-shell-tags-cloud__chips><a class=td-shell-tag href=/categories/%E8%BF%90%E7%BB%B4/><span>运维</span><span class=td-shell-tag__count>14</span>
+</a><a class=td-shell-tag href=/categories/%E6%95%88%E7%8E%87/><span>效率</span><span class=td-shell-tag__count>3</span>
+</a><a class=td-shell-tag href=/categories/%E6%A0%91%E8%8E%93%E6%B4%BE/><span>树莓派</span><span class=td-shell-tag__count>2</span>
+</a><a class=td-shell-tag href=/categories/macos/><span>macOS</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/categories/openclaw/><span>OpenClaw</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/categories/%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD/><span>基础设施</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/categories/%E7%BC%96%E7%A8%8B/><span>编程</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/categories/%E7%BF%BB%E8%AF%91/><span>翻译</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/categories/%E9%98%85%E8%AF%BB/><span>阅读</span><span class=td-shell-tag__count>1</span></a></div></div></div></div><div class="td-shell-aside-group td-shell-tags-cloud" data-td-taxonomy=tags data-td-taxonomy-root=/blog/><button type=button class="td-shell-tree__row td-shell-aside-group__head td-shell-tags-cloud__head" data-td-shell-tree-toggle aria-expanded=true aria-controls=td-shell-taxonomy-tags-blog-children aria-label="收起章节: 标签" data-td-label-expand="展开章节: 标签" data-td-label-collapse="收起章节: 标签">
+<span class=td-shell-aside-group__icon><i class="fa-solid fa-tags" aria-hidden=true></i></span>
+<span class="td-shell-aside-group__title td-shell-tags-cloud__title">标签</span>
+<span class=td-shell-tree__chevron aria-hidden=true><i class="td-shell-icon td-shell-icon--chevron-down fa-solid fa-angle-down" aria-hidden=true></i></span></button><div id=td-shell-taxonomy-tags-blog-children class="td-shell-tree__children td-is-open"><div class=td-shell-tree__children-inner><div class=td-shell-tags-cloud__chips><a class=td-shell-tag href=/tags/linux/><span>Linux</span><span class=td-shell-tag__count>6</span>
+</a><a class=td-shell-tag href=/tags/docker/><span>Docker</span><span class=td-shell-tag__count>2</span>
+</a><a class=td-shell-tag href=/tags/hexo/><span>Hexo</span><span class=td-shell-tag__count>2</span>
+</a><a class=td-shell-tag href=/tags/macos/><span>macOS</span><span class=td-shell-tag__count>2</span>
+</a><a class=td-shell-tag href=/tags/wsl/><span>WSL</span><span class=td-shell-tag__count>2</span>
+</a><a class=td-shell-tag href=/tags/%E9%9D%A2%E8%AF%95/><span>面试</span><span class=td-shell-tag__count>2</span>
+</a><a class=td-shell-tag href=/tags/ai/><span>AI</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/algorithm/><span>Algorithm</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/ansible/><span>Ansible</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/apt/><span>Apt</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/centos/><span>CentOS</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/certbot/><span>Certbot</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/cidr/><span>Cidr</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/clockonscreen/><span>ClockOnScreen</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/cygwin/><span>Cygwin</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/debian/><span>Debian</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/devicemapper/><span>Devicemapper</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/dnsmasq/><span>Dnsmasq</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/epub/><span>Epub</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/etcd/><span>Etcd</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/github-pages/><span>GitHub Pages</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/iptables/><span>Iptables</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/k8s/><span>K8s</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/kernel-space/><span>Kernel-Space</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/kindle/><span>Kindle</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/kubernetes/><span>Kubernetes</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/load-test/><span>Load Test</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/mfa/><span>MFA</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/mobi/><span>Mobi</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/monitoring/><span>Monitoring</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/nginx/><span>Nginx</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/openclaw/><span>OpenClaw</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/openresty/><span>Openresty</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/overlay2/><span>Overlay2</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/prometheus/><span>Prometheus</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/rpi/><span>Rpi</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/rpm/><span>Rpm</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/runcatneo/><span>RunCatNeo</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/shell/><span>Shell</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/ssh/><span>SSH</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/tailscale/><span>Tailscale</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/union-filesystem/><span>Union Filesystem</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/user-space/><span>User-Space</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/windows/><span>Windows</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/wireguard/><span>WireGuard</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/zcode/><span>ZCode</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E5%85%AB%E8%82%A1%E6%96%87/><span>八股文</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E5%8D%9A%E5%AE%A2/><span>博客</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E5%AE%89%E5%85%A8/><span>安全</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E5%B1%80%E5%9F%9F%E7%BD%91/><span>局域网</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E5%B7%A5%E5%85%B7/><span>工具</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E6%8E%92%E5%BA%8F/><span>排序</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E6%95%88%E7%8E%87/><span>效率</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E6%97%A5%E5%B8%B8%E6%8A%98%E8%85%BE/><span>日常折腾</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E6%A0%91%E8%8E%93%E6%B4%BE/><span>树莓派</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E7%BB%8F%E9%AA%8C%E6%80%BB%E7%BB%93/><span>经验总结</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E7%BD%91%E7%BB%9C/><span>网络</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/><span>计算机网络</span><span class=td-shell-tag__count>1</span>
+</a><a class=td-shell-tag href=/tags/%E9%95%9C%E5%83%8F%E6%BA%90/><span>镜像源</span><span class=td-shell-tag__count>1</span></a></div></div></div></div></div></div></aside><div class="td-shell-toc-float d-print-none"><button type=button class=td-shell-iconbtn data-td-shell-right-toggle title=显示目录 aria-label=显示目录><i class="td-shell-icon td-shell-icon--menu fa-solid fa-bars" aria-hidden=true></i></button></div></div><footer class="td-shell-footline d-print-none" data-td-shell-footer><div class=td-shell-footline__copy><span class=td-footer__copyright>&copy; 2022&ndash;2026
+<span class=td-footer__authors><a href=https://changediff.top/more/>changediff</a></span>
+</span><span class=td-footer__all_rights_reserved>保留所有权利</span></div><div class=td-shell-footline__center>Powered by <a href=https://oink.pgsty.com>Oink</a></div><div class=td-shell-footline__right><div class="td-appearance td-shell-footline__theme td-appearance--up" data-td-appearance><button type=button class="td-appearance__trigger td-shell-iconbtn" data-td-appearance-trigger aria-haspopup=dialog aria-expanded=false aria-controls=td-appearance-footer title=外观 aria-label=外观><span class=td-appearance__icon data-td-theme-icon><i class="td-shell-icon td-shell-icon--sun fa-solid fa-sun" aria-hidden=true></i><i class="td-shell-icon td-shell-icon--moon fa-solid fa-moon" aria-hidden=true></i><i class="td-shell-icon td-shell-icon--contrast fa-solid fa-circle-half-stroke" aria-hidden=true></i></span></button>
+<dialog class="td-appearance__panel td-appearance__panel--wide" id=td-appearance-footer aria-label=外观><div class=td-appearance__head><span class=td-appearance__title aria-hidden=true>外观</span>
+<button type=button class=td-appearance__close data-td-appearance-close title=关闭外观设置 aria-label=关闭外观设置><i class="td-shell-icon td-shell-icon--x fa-solid fa-xmark" aria-hidden=true></i></button></div><fieldset class=td-appearance__group data-td-page-shortcut aria-keyshortcuts=T><legend class=td-appearance__legend>风格 <span class=td-appearance__key aria-hidden=true>(T)</span></legend><div class="td-appearance__presets td-appearance__presets--3"><label class=td-appearance__preset title=默认><input class=td-appearance__input type=radio name=td-preset-footer value=paper data-td-preset-value=paper data-td-canvas-light=#f7f6f3 data-td-canvas-dark=#161513 checked>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--paper" aria-hidden=true><i class="td-shell-icon td-shell-icon--file-lines fa-solid fa-file-lines" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Paper</span><span class=visually-hidden> (默认)</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-footer value=slate data-td-preset-value=slate data-td-canvas-light=#f1f4f8 data-td-canvas-dark=#0b1119>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--slate" aria-hidden=true><i class="td-shell-icon td-shell-icon--layers fa-solid fa-layer-group" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Slate</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-footer value=github data-td-preset-value=github data-td-canvas-light=#ffffff data-td-canvas-dark=#0d1117>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--github" aria-hidden=true><i class="td-shell-icon td-shell-icon--github fa-brands fa-github" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>GitHub</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-footer value=ink data-td-preset-value=ink data-td-canvas-light=#f3ead7 data-td-canvas-dark=#1b1730>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--ink" aria-hidden=true><i class="td-shell-icon td-shell-icon--pen-nib fa-solid fa-pen-nib" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Ink</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-footer value=news data-td-preset-value=news data-td-canvas-light=#f0eee8 data-td-canvas-dark=#0f0f0f>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--news" aria-hidden=true><i class="td-shell-icon td-shell-icon--newspaper fa-solid fa-newspaper" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>News</span></span>
+</span></label><label class=td-appearance__preset><input class=td-appearance__input type=radio name=td-preset-footer value=terminal data-td-preset-value=terminal data-td-canvas-light=#f4f5f2 data-td-canvas-dark=#050806>
+<span class=td-appearance__card><span class="td-appearance__preset-icon td-appearance__preset-icon--terminal" aria-hidden=true><i class="td-shell-icon td-shell-icon--terminal fa-solid fa-terminal" aria-hidden=true></i></span>
+<span class=td-appearance__name><span>Terminal</span></span></span></label></div></fieldset><fieldset class=td-appearance__group data-td-page-shortcut aria-keyshortcuts=Y><legend class=td-appearance__legend>明暗 <span class=td-appearance__key aria-hidden=true>(Y)</span></legend><div class=td-appearance__modes><label class=td-appearance__mode><input class=td-appearance__input type=radio name=td-mode-footer value=light data-bs-theme-value=light>
+<span class=td-appearance__segment><i class="td-shell-icon td-shell-icon--sun fa-solid fa-sun" aria-hidden=true></i><span>浅色</span>
+</span></label><label class=td-appearance__mode><input class=td-appearance__input type=radio name=td-mode-footer value=dark data-bs-theme-value=dark>
+<span class=td-appearance__segment><i class="td-shell-icon td-shell-icon--moon fa-solid fa-moon" aria-hidden=true></i><span>深色</span>
+</span></label><label class=td-appearance__mode><input class=td-appearance__input type=radio name=td-mode-footer value=auto data-bs-theme-value=auto checked>
+<span class=td-appearance__segment><i class="td-shell-icon td-shell-icon--contrast fa-solid fa-circle-half-stroke" aria-hidden=true></i><span>系统</span></span></label></div></fieldset><p class=td-appearance__note data-td-appearance-note hidden>浏览器未保存设置，此选择仅在当前页面有效。</p></dialog></div><div class="td-shell-keyboard td-nav-hover-menu" data-td-nav-hover><button type=button class="td-shell-iconbtn td-shell-keyboard__trigger" data-td-nav-hover-trigger data-td-nav-hover-open title=热键说明 aria-label=热键说明 data-td-page-shortcut aria-keyshortcuts="'" aria-haspopup=dialog aria-expanded=false><i class="td-shell-icon td-shell-icon--circle-question fa-solid fa-circle-question" aria-hidden=true></i></button><div class="td-nav-hover-menu__pop td-shell-keyboard-help" role=group aria-label=热键说明 data-td-close-label=关闭 data-td-unavailable-label=暂不可用><div class=td-shell-keyboard-help__header><i class="td-shell-icon td-shell-icon--circle-question fa-solid fa-circle-question" aria-hidden=true></i><strong>热键说明</strong></div><div class=td-shell-keyboard-help__body><section class=td-shell-keyboard-help__section aria-labelledby=td-shell-shortcuts-navigation><p class=td-shell-keyboard-help__section-title id=td-shell-shortcuts-navigation>导航</p><dl><div class=td-shell-keyboard-help__row data-td-shortcut=tree-move><dt><span class=td-kbd-sequence><kbd>W</kbd><kbd>S</kbd><kbd>↑</kbd><kbd>↓</kbd></span></dt><dd>在侧栏中移动</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=tree-toggle><dt><span class=td-kbd-sequence><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></span></dt><dd>收起/展开章节</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=tree-open><dt><span class=td-kbd-sequence><kbd>Enter</kbd><kbd>Space</kbd></span></dt><dd>打开当前页面</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=page-move><dt><span class=td-kbd-sequence><kbd>Q</kbd><kbd>E</kbd></span></dt><dd>上一页/下一页</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=heading-move><dt><span class=td-kbd-sequence><kbd>K</kbd><kbd>J</kbd></span></dt><dd>上一个/下一个锚点</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=language><dt><span class=td-kbd-sequence><kbd>X</kbd></span></dt><dd>切换语言</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=route><dt><span class=td-kbd-sequence><kbd>R</kbd></span></dt><dd>切换栏目</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=version><dt><span class=td-kbd-sequence><kbd>V</kbd></span></dt><dd>切换版本</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=history><dt><span class=td-kbd-sequence><kbd>H</kbd></span></dt><dd>浏览历史</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=home><dt><span class=td-kbd-sequence><kbd>G</kbd></span></dt><dd>回到首页</dd></div></dl></section><section class=td-shell-keyboard-help__section aria-labelledby=td-shell-shortcuts-actions><p class=td-shell-keyboard-help__section-title id=td-shell-shortcuts-actions>操作</p><dl><div class=td-shell-keyboard-help__row data-td-shortcut=search><dt><span class=td-kbd-sequence><kbd>/</kbd><kbd>F</kbd></span></dt><dd>搜索</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=commands><dt><span class=td-kbd-sequence><kbd>\</kbd><kbd>C</kbd></span></dt><dd>命令面板</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=edit><dt><span class=td-kbd-sequence><kbd>U</kbd></span></dt><dd>编辑当前页面</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=new-page><dt><span class=td-kbd-sequence><kbd>N</kbd></span></dt><dd>添加子页面</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=issue><dt><span class=td-kbd-sequence><kbd>I</kbd></span></dt><dd>提交文档议题</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=expand-all><dt><span class=td-kbd-sequence><kbd>O</kbd></span></dt><dd>展开/折叠全部</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=print><dt><span class=td-kbd-sequence><kbd>P</kbd></span></dt><dd>打印此页面</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=chatgpt><dt><span class=td-kbd-sequence><kbd>[</kbd></span></dt><dd>在 ChatGPT 中打开</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=claude><dt><span class=td-kbd-sequence><kbd>]</kbd></span></dt><dd>在 Claude 中打开</dd></div></dl></section><section class=td-shell-keyboard-help__section aria-labelledby=td-shell-shortcuts-view><p class=td-shell-keyboard-help__section-title id=td-shell-shortcuts-view>样式</p><dl><div class=td-shell-keyboard-help__row data-td-shortcut=duo><dt><span class=td-kbd-sequence><kbd>B</kbd></span></dt><dd>双列视图</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=zen><dt><span class=td-kbd-sequence><kbd>Z</kbd></span></dt><dd>禅意模式</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=markdown><dt><span class=td-kbd-sequence><kbd>M</kbd></span></dt><dd>查看 Markdown 源码</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=style><dt><span class=td-kbd-sequence><kbd>T</kbd></span></dt><dd>切换风格</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=theme><dt><span class=td-kbd-sequence><kbd>Y</kbd></span></dt><dd>切换明暗</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=layout><dt><span class=td-kbd-sequence><kbd>L</kbd></span></dt><dd>切换布局</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=gallery><dt><span class=td-kbd-sequence><kbd>;</kbd></span></dt><dd>图片布局</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=image-size><dt><span class=td-kbd-sequence><kbd>,</kbd><kbd>.</kbd></span></dt><dd>图片大小</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=page-width><dt><span class=td-kbd-sequence><kbd>-</kbd><kbd>=</kbd></span></dt><dd>页面宽度</dd></div><div class=td-shell-keyboard-help__row data-td-shortcut=help><dt><span class=td-kbd-sequence><kbd>'</kbd></span></dt><dd>热键说明</dd></div></dl></section></div></div></div></div></footer></div><script type=application/json id=td-action-manifest>{"actions":[{"available":true,"description":"复制 Markdown","disabledReason":"","icon":"fa-regular fa-copy","id":"copy_markdown","keywords":["复制 Markdown","markdown","copy"],"kind":"copy","options":[],"placements":{"page":true,"palette":true},"target":"self","title":"复制 Markdown","url":"/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/index.md"},{"available":true,"description":"复制链接","disabledReason":"","icon":"fa-solid fa-link","id":"copy_link","keywords":["复制链接","分享","link","url","permalink"],"kind":"copy","options":[],"placements":{"page":false,"palette":true},"target":"self","title":"复制链接","url":"https://changediff.github.io/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/"},{"available":false,"description":"在 ChatGPT 中打开","disabledReason":"在 ChatGPT 中打开: 暂不可用","icon":"fa-brands fa-openai","id":"open_chatgpt","keywords":["在 ChatGPT 中打开","就本页提问","chatgpt","gpt","ai","llm"],"kind":"url","options":[],"placements":{"page":false,"palette":false},"promptTemplate":"请阅读 %s 的内容，以便我就此向你提问。","target":"blank","title":"在 ChatGPT 中打开","url":""},{"available":false,"description":"在 Claude 中打开","disabledReason":"在 Claude 中打开: 暂不可用","icon":"fa-brands fa-claude","id":"open_claude","keywords":["在 Claude 中打开","就本页提问","claude","anthropic","ai","llm"],"kind":"url","options":[],"placements":{"page":false,"palette":false},"promptTemplate":"请阅读 %s 的内容，以便我就此向你提问。","target":"blank","title":"在 Claude 中打开","url":""},{"available":true,"description":"查看 Markdown 源码","disabledReason":"","icon":"fa-brands fa-markdown","id":"view_markdown","keywords":["查看 Markdown 源码","markdown","source"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"blank","title":"查看 Markdown 源码","url":"/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/index.md"},{"available":true,"description":"查看编辑历史","disabledReason":"","icon":"fa-solid fa-clock-rotate-left","id":"view_history","keywords":["查看编辑历史","history","commits","changelog","git"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"blank","title":"查看编辑历史","url":"https://github.com/changediff/blog/commits/main/content/blog/migrate-my-blog-to-github-pages-with-hexo/index.md"},{"available":true,"description":"编辑当前页面","disabledReason":"","icon":"fa-solid fa-pencil","id":"edit_page","keywords":["编辑当前页面","edit","github"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"blank","title":"编辑当前页面","url":"https://github.com/changediff/blog/edit/main/content/blog/migrate-my-blog-to-github-pages-with-hexo/index.md"},{"available":true,"description":"添加子页面","disabledReason":"","icon":"fa-solid fa-file-circle-plus","id":"create_child_page","keywords":["添加子页面","child","new","page"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"blank","title":"添加子页面","url":"https://github.com/changediff/blog/new/main/content/blog/migrate-my-blog-to-github-pages-with-hexo?filename=change-me.md\u0026value=---%0Atitle%3A+%22Long+Page+Title%22%0AlinkTitle%3A+%22Short+Nav+Title%22%0Aweight%3A+100%0Adescription%3A+%3E-%0A+++++Page+description+for+heading+and+indexes.%0A---%0A%0A%23%23+Heading%0A%0AEdit+this+template+to+create+your+new+page.%0A%0A%2A+Give+it+a+good+name%2C+ending+in+%60.md%60+-+e.g.+%60get-started.md%60%0A%2A+Edit+the+%22front+matter%22+section+at+the+top+of+the+page+%28weight+controls+how+its+ordered+amongst+other+pages+in+the+same+directory%3B+lowest+number+first%29.%0A%2A+Add+a+good+commit+message+at+the+bottom+of+the+page+%28%3C80+characters%3B+use+the+extended+description+field+for+more+detail%29.%0A%2A+Create+a+new+branch+so+you+can+preview+your+new+file+and+request+a+review+via+Pull+Request.%0A"},{"available":true,"description":"提交文档议题","disabledReason":"","icon":"fa-solid fa-circle-question","id":"create_issue","keywords":["提交文档议题","issue","github"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"blank","title":"提交文档议题","url":"https://github.com/changediff/blog/issues/new?title=%E4%BD%BF%E7%94%A8hexo%E5%B0%86%E5%8D%9A%E5%AE%A2%E8%BF%81%E7%A7%BB%E5%88%B0GitHub+Pages"},{"available":false,"description":"提交项目议题","disabledReason":"提交项目议题: 暂不可用","icon":"fa-solid fa-circle-exclamation","id":"create_project_issue","keywords":["提交项目议题","issue","github","project"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"blank","title":"提交项目议题","url":""},{"available":true,"description":"打印完整章节","disabledReason":"","icon":"fa-solid fa-print","id":"print_section","keywords":["打印完整章节","print","section"],"kind":"url","options":[],"placements":{"page":true,"palette":true},"target":"self","title":"打印完整章节","url":"/_print/blog/"},{"available":true,"description":"打印此页面","disabledReason":"","icon":"fa-solid fa-print","id":"print","keywords":["打印此页面","print"],"kind":"invoke","options":[],"placements":{"page":false,"palette":false},"target":"self","title":"打印此页面","url":""},{"available":false,"description":"Version","disabledReason":"Version: 暂不可用","icon":"fa-solid fa-code-branch","id":"switch_version","keywords":["Version","version"],"kind":"choice","options":[],"placements":{"page":false,"palette":true},"target":"self","title":"Version","url":""},{"available":false,"description":"切换语言","disabledReason":"切换语言: 暂不可用","icon":"fa-solid fa-language","id":"switch_language","keywords":["切换语言","language"],"kind":"choice","options":[{"active":true,"available":true,"disabledReason":"","id":"zh-CN","title":"zh","url":"/2022/05/09/migrate-my-blog-to-github-pages-with-hexo/"}],"placements":{"page":false,"palette":true},"target":"self","title":"切换语言","url":""},{"available":true,"description":"外观","disabledReason":"","icon":"fa-solid fa-palette","id":"switch_preset","keywords":["preset","style","Paper","Slate","GitHub","Ink","News","Terminal","风格"],"kind":"choice","options":[{"available":true,"disabledReason":"","id":"paper","title":"Paper","value":"paper"},{"available":true,"disabledReason":"","id":"slate","title":"Slate","value":"slate"},{"available":true,"disabledReason":"","id":"github","title":"GitHub","value":"github"},{"available":true,"disabledReason":"","id":"ink","title":"Ink","value":"ink"},{"available":true,"disabledReason":"","id":"news","title":"News","value":"news"},{"available":true,"disabledReason":"","id":"terminal","title":"Terminal","value":"terminal"}],"placements":{"page":false,"palette":true},"target":"self","title":"风格","url":""},{"available":true,"description":"切换主题","disabledReason":"","icon":"fa-solid fa-circle-half-stroke","id":"switch_theme","keywords":["切换主题","浅色","深色"],"kind":"choice","options":[{"available":true,"disabledReason":"","id":"auto","title":"系统","value":"auto"},{"available":true,"disabledReason":"","id":"light","title":"浅色","value":"light"},{"available":true,"disabledReason":"","id":"dark","title":"深色","value":"dark"}],"placements":{"page":false,"palette":true},"target":"self","title":"切换主题","url":""},{"available":true,"description":"GitHub","disabledReason":"","icon":"fa-brands fa-github","id":"open_github","keywords":["GitHub","repository","source"],"kind":"url","options":[],"placements":{"page":false,"palette":true},"target":"blank","title":"GitHub","url":"https://github.com/changediff/blog"},{"available":true,"description":"浏览历史","disabledReason":"","icon":"fa-solid fa-clock-rotate-left","id":"browse_history","keywords":["浏览历史","history","recent","visited"],"kind":"invoke","options":[],"placements":{"page":false,"palette":true},"target":"self","title":"浏览历史","url":""}],"commands":[],"home":"/","language":"zh","quickLinks":[{"available":true,"description":"技术、运维、折腾与生活，从 2022 年写到现在","disabledReason":"","icon":"fa-solid fa-pen-nib","id":"quick_blog","keywords":["博客","blog"],"kind":"url","target":"self","title":"博客","url":"/blog/"}],"rootOrder":["blog","notes","wiki","tags","more"],"version":1}</script><script src=/js/actions.min.8699b7cc7df1e199d31a857631f5b3b305b71604d5cef3d8a58e8740432c6b93.js integrity="sha256-hpm3zH3x4ZnTGoV2MfWzswW3FgTVzvPYpY6HQEMsa5M=" crossorigin=anonymous></script><label class="td-shortcut-preference d-print-none" data-td-shortcut-preference=/ hidden><input type=checkbox checked> 启用快捷键</label>
+<script src=/js/core.min.f24fdc2d65d45bedbbe27bb6cfa202dff1400cf601c69b7361d1fa30edfe4497.js integrity="sha256-8k/cLWXUW+274nu2z6IC3/FADPYBxptzYdH6MO3+RJc=" crossorigin=anonymous></script><div id=td-shell-search class=td-shell-search hidden data-td-index-src=/offline-search-index.zh.2072c9357952a91f63c7f3c5204b81f0.json data-td-max-results=10 data-td-t-empty=未找到结果 data-td-t-loading=正在加载搜索索引… data-td-t-partial="部分匹配：{matched}/{total} 个关键词" data-td-t-partial-results=没有页面包含全部关键词，以下为部分匹配 data-td-t-results="找到 {count} 条结果" data-td-t-actions=操作 data-td-t-page-actions=页面操作 data-td-t-preferences=偏好设置 data-td-t-commands=命令 data-td-t-quick-links=快速链接 data-td-t-no-commands=未找到匹配命令 data-td-t-choice=请选择一项 data-td-t-action-failed=无法完成此操作 data-td-t-index-unavailable=页面索引暂不可用，操作仍可使用 data-td-t-pages=页面><div class=td-shell-search__backdrop data-td-shell-search-close></div><div class=td-shell-search__panel role=dialog aria-modal=true aria-label=搜索…><div class=td-shell-search__head><i class="td-shell-icon td-shell-icon--search fa-solid fa-magnifying-glass" aria-hidden=true></i>
+<input type=search class=td-shell-search__input placeholder=搜索… autocomplete=off autocorrect=off autocapitalize=off spellcheck=false role=combobox aria-autocomplete=list aria-haspopup=listbox aria-controls=td-shell-search-results aria-expanded=false aria-label=搜索… enterkeyhint=go>
+<button type=button class=td-shell-search__esc data-td-shell-search-close aria-label="Esc: 关闭" aria-keyshortcuts=Escape>
+<kbd>esc</kbd></button></div><div class=td-shell-search__scope data-td-search-scope-row><span id=td-search-scope-label class=td-shell-search__scope-label>搜索范围</span><div id=td-search-scope class=td-shell-search__scope-options role=radiogroup aria-labelledby=td-search-scope-label><label class=td-shell-search__scope-option><input type=radio name=td-search-scope value tabindex=0 data-td-search-scope checked>
+<span>全部栏目</span>
+</label><label class=td-shell-search__scope-option><input type=radio name=td-search-scope value=blog tabindex=-1 data-td-search-scope>
+<span>博客</span></label></div></div><div id=td-shell-search-results class=td-shell-search__list role=listbox aria-label=搜索…></div><div class=td-shell-search__footer><div class=td-shell-search__status role=status aria-live=polite aria-atomic=true data-td-shell-search-status></div><div class=td-shell-search__foot aria-hidden=true><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+<span><kbd>↵</kbd> 打开</span>
+<span><kbd>esc</kbd> 关闭</span></div></div></div></div><div id=td-shell-history class="td-shell-search td-shell-history" hidden data-td-history data-td-history-scope=/ data-td-t-empty=暂无浏览历史 data-td-t-no-results=未找到结果 data-td-t-results="找到 {count} 条结果" data-td-t-removed=已从浏览历史中删除 data-td-t-cleared=浏览历史已清除><div class=td-shell-search__backdrop data-td-history-close></div><div class=td-shell-search__panel role=dialog aria-modal=true aria-label=浏览历史><div class=td-shell-search__head><i class="td-shell-icon td-shell-icon--history fa-solid fa-clock-rotate-left" aria-hidden=true></i>
+<input type=search class=td-shell-search__input placeholder=搜索浏览历史 autocomplete=off autocorrect=off autocapitalize=off spellcheck=false role=combobox aria-autocomplete=list aria-haspopup=listbox aria-controls=td-shell-history-results aria-expanded=false aria-label=搜索浏览历史 enterkeyhint=go>
+<button type=button class=td-shell-search__esc data-td-history-close aria-label="Esc: 关闭" aria-keyshortcuts=Escape>
+<kbd>esc</kbd></button></div><div id=td-shell-history-results class=td-shell-search__list role=listbox aria-label=浏览历史></div><div class=td-shell-search__empty data-td-history-empty hidden></div><div class=td-shell-search__footer><div class=td-shell-search__status role=status aria-live=polite aria-atomic=true data-td-history-status></div><div class=td-shell-search__foot aria-hidden=true><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+<span><kbd>↵</kbd> 打开</span>
+<span><kbd>⇧</kbd><kbd>Del</kbd> 删除</span></div><button type=button class=td-shell-history__clear data-td-history-clear>清除历史</button></div></div></div><script src=/js/chunks/shell.min.fbf23fcf68b1824e27fb41bf47ab1bbd73514b77520640d72474504764c82a51.js integrity="sha256-+/I/z2ixgk4n+0G/R6sbvXNRS3dSBkDXJHRQR2TIKlE=" crossorigin=anonymous></script><script src=/js/chunks/keyboard.min.fe92ad2587ec0c5cebaf643b7930a042c06eca88e1fb96c5b7dcdb43f99ab69f.js integrity="sha256-/pKtJYfsDFzrr2Q7eTCgQsBuyojh+5bFt9zbQ/matp8=" crossorigin=anonymous></script><script src=/js/chunks/local-search.min.2b580789b89b9b71fc7bd239e0a061486e27c1c367ceb52d9c5561da0a720ed6.js integrity="sha256-K1gHibibm3H8e9I54KBhSG4nwcNnzrUtnFVh2gpyDtY=" crossorigin=anonymous></script><script src=/js/chunks/dark-mode.min.609cc084b4a5ffbc461a9fd270389946501958471673f97d7207c5a38350608d.js integrity="sha256-YJzAhLSl/7xGGp/ScDiZRlAZWEcWc/l9cgfFo4NQYI0=" crossorigin=anonymous></script><script src=/js/chunks/appearance.min.9d4f5878660b2ac92be283cd25e913c02891605db2256dd3350fc4ff5ebf944f.js integrity="sha256-nU9YeGYLKskr4oPNJekTwCiRYF2yJW3TNQ/E/16/lE8=" crossorigin=anonymous></script><script src=/js/chunks/code-block.min.c4b17aca4b8497e06a503f2ba642893fd2ab04c7d5c8581859129703f595fb11.js integrity="sha256-xLF6ykuEl+BqUD8rpkKJP9KrBMfVyFgYWRKXA/WV+xE=" crossorigin=anonymous></script><script src=/js/chunks/rich-copy.min.fd88ac817df3c381dbd90b504622592fea4083651b56e5478bd439145169d64e.js integrity="sha256-/YisgX3zw4Hb2QtQRiJZL+pAg2UbVuVHi9Q5FFFp1k4=" crossorigin=anonymous></script></body></html>
