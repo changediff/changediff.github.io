@@ -38,16 +38,16 @@ LLMS 索引： [llms.txt](/llms.txt)
 
 上面是概念分层，具体落到参数上，一共就这几个：
 
-| 参数 | 作用域 | 默认值 | 撞上时发生什么 |
-|---|---|---|---|
-| `RLIMIT_NOFILE`（`ulimit -n`，分 soft / hard） | 单个进程，可继承 | 登录会话常见 1024 / 524288 | `EMFILE: Too many open files` |
-| `fs.nr_open` | 全机内核，**不随 namespace 隔离** | 1048576；可写上限 x86_64 = 2147483584 | `setrlimit` 返回 `EPERM` |
-| `fs.file-max` | 全机内核 | 内核按内存算（约 `MemTotal(kB)/10`）；systemd 启动时写 `LONG_MAX` | `ENFILE`，内核日志 `VFS: file-max limit reached` |
-| `fs.file-nr` | 只读计数器：已分配 / 未使用 / 上限 | — | 用来看"离整机上限还有多远" |
-| `RLIMIT_NPROC`（`ulimit -u`） | 同一 real UID，**按线程计** | 视发行版 | `fork` 返回 `EAGAIN`；root 与 `CAP_SYS_ADMIN`/`CAP_SYS_RESOURCE` 不检查 |
-| `kernel.threads-max` | 全机内核 | 启动时按 RAM 的 1/8 推算 | `fork` 返回 `EAGAIN` |
-| `kernel.pid_max` | 全机内核 | 1024×CPU（最小 32768）；systemd 241 后设为 4194304 | **不限制进程数**，只决定 PID 何时回绕 |
-| cgroup `pids.max` / `memory.max` | 单个 cgroup | 无 | `fork` 返回 `EAGAIN`；内存超限被 OOM kill（退出码 137） |
+| 参数 | 管什么（默认值） | 撞上时 |
+|---|---|---|
+| `RLIMIT_NOFILE`（`ulimit -n`） | 单进程 fd 数，soft 1024 / hard 524288 | `EMFILE` |
+| `fs.nr_open` | 全机单进程 fd 上限，1048576 | `setrlimit` → `EPERM` |
+| `fs.file-max` | 全机文件句柄总数，按内存算 | `ENFILE` |
+| `fs.file-nr` | 只读用量计数器 | — |
+| `RLIMIT_NPROC`（`ulimit -u`） | 同 UID 的线程数，视发行版 | `fork` → `EAGAIN` |
+| `kernel.threads-max` | 全机线程数，按内存算 | `fork` → `EAGAIN` |
+| `kernel.pid_max` | PID 回绕点，**不限制进程数** | — |
+| cgroup `pids.max` / `memory.max` | 单个 cgroup 的进程数 / 内存 | `EAGAIN` / OOM kill |
 
 几条容易混淆的关系：
 
