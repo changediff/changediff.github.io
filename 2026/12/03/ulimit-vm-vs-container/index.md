@@ -8,13 +8,13 @@ LLMS 索引： [llms.txt](/llms.txt)
 
 ## 结论先行
 
-| 环境 | 抬到 1,000,000 | 继续往上 / 改 sysctl | 真正的天花板 |
+| 环境 | 抬到 100 万 | 继续往上 / 改 sysctl | 真正的天花板 |
 |---|---|---|---|
 | 宿主 root | 可以 | 3,000,000,000 被拒（EPERM）；可改 sysctl | 全局 `fs.nr_open` = 2.1e9 |
 | KVM 虚机 root（独立内核） | 可以 | 3,000,000 被本机 `fs.nr_open` 挡住；改小机自己的 sysctl 后可以，实开 20 万 fd | 虚机内核（默认 1 MiB）+ vCPU/内存 |
 | LXC 特权（共享内核） | 可以 | 3,000,000,000 被拒；`/proc/sys` 只读 | 宿主 `fs.nr_open` + cgroup |
-| LXC 非特权 | 不能（EPERM） | — | 继承来的 rlimit + cgroup |
-| Docker 默认 | 不能（EPERM） | — | 继承来的 rlimit + cgroup |
+| LXC 非特权 | 不能 | — | 继承来的 rlimit + cgroup |
+| Docker 默认 | 不能 | — | 继承来的 rlimit + cgroup |
 | Docker `--privileged` | 可以 | 3,000,000,000 被拒；但**能改宿主**的 `fs.nr_open` | 宿主 `fs.nr_open` + cgroup |
 
 一句话版本：**全虚拟化确实可以，因为它有独立内核，连 `fs.nr_open` 都是自己的一份；容器不行，因为 `fs.nr_open`、`fs.file-max`、`pid_max` 这些是全局内核参数，容器改了就是改宿主。** 但要补三个注脚：抬 hard limit 需要 `CAP_SYS_RESOURCE`（所以虚机里也得是 root）、特权容器可以抬到全局上限、以及特权容器真的能改全局 `fs.nr_open`（实测把宿主一起改了）。
