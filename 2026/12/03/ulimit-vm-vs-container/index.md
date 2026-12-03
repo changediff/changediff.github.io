@@ -276,4 +276,5 @@ docker run --rm --memory 256m --memory-swap 256m python:3.13-slim python3 -c '<å
 <style>
 .td-content table { overflow-wrap: normal; }
 .td-content table th, .td-content table td { overflow-wrap: normal; word-break: normal; }
+.td-content table th { white-space: nowrap; }
 </style>
