@@ -34,6 +34,33 @@ LLMS 索引： [llms.txt](/llms.txt)
 | cgroup | `pids.max` / `memory.max` | 一个容器 | 运行时或编排层 |
 | 用户 | `RLIMIT_NPROC` | 同一 real UID（**按线程计**） | 进程自身，但 `CAP_SYS_ADMIN` 会绕过 |
 
+## 六个内核参数，各管一段
+
+上面是概念分层，具体落到参数上，一共就这几个：
+
+| 参数 | 作用域 | 默认值 | 撞上时发生什么 |
+|---|---|---|---|
+| `RLIMIT_NOFILE`（`ulimit -n`，分 soft / hard） | 单个进程，可继承 | 登录会话常见 1024 / 524288 | `EMFILE: Too many open files` |
+| `fs.nr_open` | 全机内核，**不随 namespace 隔离** | 1048576；可写上限 x86_64 = 2147483584 | `setrlimit` 返回 `EPERM` |
+| `fs.file-max` | 全机内核 | 内核按内存算（约 `MemTotal(kB)/10`）；systemd 启动时写 `LONG_MAX` | `ENFILE`，内核日志 `VFS: file-max limit reached` |
+| `fs.file-nr` | 只读计数器：已分配 / 未使用 / 上限 | — | 用来看"离整机上限还有多远" |
+| `RLIMIT_NPROC`（`ulimit -u`） | 同一 real UID，**按线程计** | 视发行版 | `fork` 返回 `EAGAIN`；root 与 `CAP_SYS_ADMIN`/`CAP_SYS_RESOURCE` 不检查 |
+| `kernel.threads-max` | 全机内核 | 启动时按 RAM 的 1/8 推算 | `fork` 返回 `EAGAIN` |
+| `kernel.pid_max` | 全机内核 | 1024×CPU（最小 32768）；systemd 241 后设为 4194304 | **不限制进程数**，只决定 PID 何时回绕 |
+| cgroup `pids.max` / `memory.max` | 单个 cgroup | 无 | `fork` 返回 `EAGAIN`；内存超限被 OOM kill（退出码 137） |
+
+几条容易混淆的关系：
+
+**谁卡谁。** `ulimit -Sn` 是实际生效的软限，`ulimit -Hn` 是软限能抬到的顶，而 hard 的顶是 `fs.nr_open`。三层是"小于等于"的关系，任何一层更小就先撞到那一层。
+
+**两个"全机"参数不隔离。** `fs.nr_open` 和 `fs.file-max` 在内核里是全局变量，不是 per-netns、per-cgroup 的：容器里读到的就是宿主的值；而写它（如果写得动）改的也是宿主。这是"容器逃不出宿主内核"的根本原因，和 cgroup 无关。
+
+**`file-max` 与 `nr_open` 分工不同。** `nr_open` 管单个进程能有多少 fd，`file-max` 管整机 `struct file` 总数（超了是 `ENFILE`）。现代 systemd 直接把 `file-max` 推到 `LONG_MAX`，等于关掉这道闸门，只留 `nr_open` 这一道。
+
+**`pid_max` 不是进程数上限。** 它只决定 PID 用满一圈后从哪儿重新开始。把 `pid_max` 当"最多能开多少进程"是很常见的误读——进程/线程数由 `threads-max`、`RLIMIT_NPROC` 和 cgroup `pids.max` 管。
+
+**`nproc` 对 root 无效。** man 7 写得很直白：`RLIMIT_NPROC` 对拥有 `CAP_SYS_ADMIN` 或 `CAP_SYS_RESOURCE`、或 real UID 为 0 的进程不生效。这就是实验 5 里 root 设 48 却能开 80 个线程的原因，也是"在容器里给 root 配 `ulimit -u`"基本无意义的依据。
+
 ## 实验环境
 
 - 宿主：10 vCPU / 8 GB，Ubuntu 26.04，内核 `7.0.0-44-generic`，Docker 29.10.1（cgroup v2），LXC 6.0.6。
@@ -97,6 +124,55 @@ LLMS 索引： [llms.txt](/llms.txt)
 - `--memory 256m --memory-swap 256m`：写满 400 MB 直接被 OOM killer 杀掉，退出码 137。内存超限不是 EPERM，是 SIGKILL。
 - 最后一行对比很直观：宿主、LXC、Docker 的 `fs.file-nr` 是同一个计数器（2068 / 2075 / 2214，随进程活动浮动），而虚机是独立的一份（640）。
 
+## 真正的最大上限：内核定规则，硬件定跑多远
+
+这是原问题里最有价值的一半。答案要拆成两个不同的"上限"：
+
+![内核参数与硬上限](06-params.png)
+
+### 1. 规则上限是内核里的常数，谁也改不动
+
+| 参数 | 可写上限 | 怎么来的 |
+|---|---|---|
+| `fs.nr_open` | 2147483584（x86_64） | `min(INT_MAX, SIZE_MAX/sizeof(void *)) & -BITS_PER_LONG` |
+| `kernel.threads-max` | 1073741823 | `FUTEX_TID_MASK`（0x3fffffff） |
+| `kernel.pid_max` | 4194304 | `PID_MAX_LIMIT`（64 位、`CONFIG_BASE_SMALL=0`） |
+| `fs.file-max` | `LONG_MAX` | percpu 计数器是 `long`，再大没有意义 |
+
+实测把 `fs.nr_open` 写成 2147483585、把 `threads-max` 写成 1073741824，内核都直接 `EINVAL` 拒绝（截图里 E19 那段）。所以"能不能设成 10 亿个 fd"这类问题，答案在 `fs/file.c` 里，和你有多少内存无关。
+
+顺带说明 2147483584 这个怪数字的来历：它不是 2 的整数次幂，而是 `INT_MAX` 向下按 64 对齐（x86_64 上 `-BITS_PER_LONG` 就是 `& -64`）。32 位内核上 `SIZE_MAX/sizeof(void *)` 更小，上限降到约 10.7 亿。
+
+### 2. 默认值有一半是硬件算出来的
+
+内核初始化时并不是随手写死这些值：
+
+- `fs.file-max` ≈ `(总页数 - 预留) × (PAGE_SIZE/1024) / 10`，等价于"**每 1 KB 内存换 1 个文件句柄**"。7.6 GB 的宿主算出 760007，2 GB 的虚机算出 202153——和实测打印一致。
+- `kernel.threads-max` 的设计目标是"即使线程开满，线程结构也只占 1/8 的 RAM"，所以它直接由物理页数推算：7.6 GB → 40063，2 GB → 15593。
+
+这就是"上限取决于硬件"的那一半。但要注意，**默认值不等于实际值**：systemd 会把 `file-max` 改成 `LONG_MAX`、把 `pid_max` 改成 4194304，内核算出来的默认值当场作废（见截图 E20）。
+
+### 3. 真正能跑多少，几乎总是内存先到
+
+规则允许 21 亿个 fd，那只是"不禁止"，不代表"装得下"。每个打开的文件在内核里都有成本，2 GB 虚机里实测：
+
+![每个 fd 的内核内存成本](07-fdmem.png)
+
+| 打开的对象 | 数量 | Slab 增长 | 每个 fd |
+|---|---|---|---|
+| `/dev/null`（共享 inode） | 200000 | +50 MB | **263 B** |
+| `socketpair`（AF_UNIX） | 50000 对 = 100000 fd | +234 MB | **2464 B** |
+
+按这个单价推算：
+
+- 8 GB 机器跑 socket 大约 **350 万个**，而 `fs.nr_open` 允许 **21 亿**——差三个数量级；
+- 轻量的 `/dev/null` fd 能到 3000 万个，同样远低于 21 亿；
+- 2 GB 虚机实际可用 1.75 GB，socket 上限约 **70 万个**，还不到 `nr_open` 的千分之一。
+
+所以在真实机器上，先把人拦住的通常不是 `nr_open`，而是 OOM killer 或 cgroup 的 `memory.max`。CPU 也不是硬限制：fd 表查找是 O(1)，但每次 `open`/`accept` 都要进内核，几百万连接时先崩的是事件循环和内存带宽，不是 rlimit。
+
+**一句话总结：规则上限由内核版本与架构决定（21 亿 fd / 10.7 亿线程 / 419 万 PID），可达上限由内存决定（8 GB 约 350 万 socket）。调参数只动前者，加内存才动后者。**
+
 ## 所以原命题哪里对，哪里要修正
 
 **「全虚拟化可以」——对。** 补充两点：客户机里也得有 `CAP_SYS_RESOURCE`（通常是 root）才能抬 hard；客户机自己的 `fs.nr_open` 仍然是天花板，只是这个天花板归它自己管。
@@ -108,6 +184,30 @@ LLMS 索引： [llms.txt](/llms.txt)
 3. 真正先撞上的往往是 cgroup：`pids.max` 给 EAGAIN，`memory.max` 给 OOM。
 
 **「nofile 全局上限通常是 1048576」——是发行版默认值，不是内核常量。** Debian 13 是 1,048,576，这台 Ubuntu 宿主的 systemd 把它设成了 2,147,483,584，两者都合法。
+
+## 内核版本与发行版要求
+
+| 能力 | 起始版本 | 依据 |
+|---|---|---|
+| `fs.nr_open` 这个 sysctl | Linux 2.6.25 | commit `9cfe015aa424`「get rid of NR_OPEN and introduce a sysctl_nr_open」，更早的内核只有固定的 `NR_OPEN` |
+| `RLIMIT_NOFILE` 同时限制 `SCM_RIGHTS` 在途 fd | Linux 4.5 | `setrlimit(2)`：since Linux 4.5, this limit also defines the maximum number of file descriptors an unprivileged process may have "in flight" |
+| cgroup pids 控制器（v1） | Linux 4.3 | `CONFIG_CGROUP_PIDS`，见 `cgroups(7)` |
+| cgroup v2 正式（pids / memory 可用） | Linux 4.5 | 4.5 之前是 experimental，要挂 `-o __DEVEL__sane_behavior` |
+| systemd 把 `fs.file-max` 写成 `LONG_MAX`，并把 `fs.nr_open` 顶到内核上限 | systemd 240（2018） | PID 1 的 `bump_file_max_and_nr_open()` |
+| systemd 把 `pid_max` 设到上限 | systemd 241 之后 | 所以现代发行版都是 4194304，而内核默认是 1024×CPU（最小 32768） |
+| Docker `--pids-limit` | Docker 1.11 + 内核 4.3 | 依赖 cgroup pids 控制器 |
+| Docker 默认使用 cgroup v2 | Docker 20.10+ | 更早的版本只支持 v1 |
+
+**内核门槛其实很低。** `fs.nr_open` 的语义从 2.6.25 定下来就没有再变过；cgroup v2 从 4.5 起可用，pids 控制器 4.3 就有。也就是说，2.6.32 的老 CentOS 6 和 6.12 / 7.0 的新内核，跑的是同一套规则，只是默认值不同。
+
+**真正让人困惑的是发行版，不是内核版本。** 同样是 systemd：Ubuntu 26.04（systemd 259）把 `fs.nr_open` 顶到 2147483584，Debian 13（systemd 257）停在 1048576；两边二进制里都能找到 bump 代码，Debian 上 `daemon-reexec` 也不会改。`fs.file-max` 则两家都是 `LONG_MAX`。所以"默认值是多少"这个问题，先看发行版打包，再看内核版本。
+
+几个具体的版本坑：
+
+- **2.6.25 之前没有 `fs.nr_open`**，进程的 fd 上限只受 `RLIMIT_NOFILE` 和一个编译期常量 `NR_OPEN` 约束；那些内核的 fdtable 扩容还出过乘法溢出问题（后来在 `copy_fdtable()` 里修掉）。老系统上讨论"ulimit 超过宿主"没有意义，因为根本没有这道全机闸门。
+- **32 位内核**的 `nr_open` 上限只有约 10.7 亿（公式里的 `SIZE_MAX/sizeof(void *)` 变小了），迁移老 32 位服务时容易踩。
+- **cgroup v1 与 v2 的 pids 语义一致**（都是 `pids.max`），但 v2 需要 runtime 正确启用控制器；Docker 20.10 之前不支持 cgroup v2，在纯 v2 的发行版上会退化成 v1 或者直接报错。
+- **systemd 的自动抬高是"发行版行为"**：同一个 systemd 版本，编译选项不同结果就不同。要看实际值，别查文档，直接 `cat /proc/sys/fs/nr_open`。
 
 ## 落地核对清单
 
