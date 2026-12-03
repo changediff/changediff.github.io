@@ -193,9 +193,9 @@ LLMS 索引： [llms.txt](/llms.txt)
 | `RLIMIT_NOFILE` 限制 `SCM_RIGHTS` 在途 fd | 4.5 | `setrlimit(2)`：since Linux 4.5, this limit also defines the maximum number of fds an unprivileged process may have "in flight" |
 | cgroup pids 控制器（v1） | 4.3 | `CONFIG_CGROUP_PIDS`，见 `cgroups(7)` |
 | cgroup v2 正式（pids / memory 可用） | 4.5 | 更早是 experimental，要挂 `-o __DEVEL__sane_behavior` |
-| systemd 把 `file-max` 写成 `LONG_MAX`、`nr_open` 顶到上限 | 240（2018） | PID 1 的 `bump_file_max_and_nr_open()` |
-| systemd 把 `pid_max` 设到上限 | 241 之后 | 现代发行版一律 4194304，内核默认是 1024×CPU（最小 32768） |
-| Docker `--pids-limit` | 1.11 + 内核 4.3 | 依赖 cgroup pids 控制器 |
+| systemd 把 `file-max` 写成 `LONG_MAX`、`nr_open` 顶到上限 | 240 | 2018 年起，PID 1 的 `bump_file_max_and_nr_open()` |
+| systemd 把 `pid_max` 设到上限 | 241+ | 现代发行版一律 4194304，内核默认是 1024×CPU（最小 32768） |
+| Docker `--pids-limit` | 1.11+ | 依赖内核 cgroup pids（4.3+） |
 | Docker 默认使用 cgroup v2 | 20.10+ | 更早的版本只支持 v1 |
 
 **内核门槛其实很低。** `fs.nr_open` 的语义从 2.6.25 定下来就没有再变过；cgroup v2 从 4.5 起可用，pids 控制器 4.3 就有。也就是说，2.6.32 的老 CentOS 6 和 6.12 / 7.0 的新内核，跑的是同一套规则，只是默认值不同。
