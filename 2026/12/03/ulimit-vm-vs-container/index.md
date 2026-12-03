@@ -1,5 +1,9 @@
 # 虚拟机的 ulimit 能超过宿主机，容器却不行？KVM / LXC / Docker 全实测
 
+> 在一台 KVM 云主机上，用 KVM 虚机、LXC 特权/非特权容器、Docker 默认/特权容器五种环境，实测 RLIMIT_NOFILE、fs.nr_open 与 cgroup 的真实边界。
+
+---
+
 LLMS 索引： [llms.txt](/llms.txt)
 
 ---

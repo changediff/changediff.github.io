@@ -14,7 +14,7 @@ LLMS 索引： [llms.txt](/llms.txt)
 
 本节页面：
 
-- [虚拟机的 ulimit 能超过宿主机，容器却不行？KVM / LXC / Docker 全实测](/2026/12/03/ulimit-vm-vs-container/)
+- [虚拟机的 ulimit 能超过宿主机，容器却不行？KVM / LXC / Docker 全实测](/2026/12/03/ulimit-vm-vs-container/): 在一台 KVM 云主机上，用 KVM 虚机、LXC 特权/非特权容器、Docker 默认/特权容器五种环境，实测 RLIMIT_NOFILE、fs.nr_open 与 cgroup 的真实边界。
 - [自建 ZCode 内部 mirror：mirrors.changediff.top 与 apt 源落地记录](/2026/09/21/zcode-internal-mirror/)
 - [周末做了两个 macOS 小工具：桌面悬浮时钟 & 菜单栏双猫](/2026/09/01/macos-weekend-tools/)
 - [一次小龙虾事件带来的教训](/2026/03/11/openclaw-xiaolongxia-incident/)
