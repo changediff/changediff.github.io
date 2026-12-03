@@ -272,3 +272,8 @@ docker run --rm --memory 256m --memory-swap 256m python:3.13-slim python3 -c '<�
 ```
 
 一句提醒：`--memory` 单独给时，Docker 在 cgroup v1 语义下会把 swap 也算进去（总可用约 2×），这次必须同时 `--memory-swap` 才是真正的 256 MB 硬顶——第一轮实验我漏了这一点，400 MB 分配“成功”了，第二轮补上才拿到 137。
+
+<style>
+.td-content table { overflow-wrap: normal; }
+.td-content table th, .td-content table td { overflow-wrap: normal; word-break: normal; }
+</style>
