@@ -144,17 +144,16 @@ LLMS 索引： [llms.txt](/llms.txt)
 
 ### 一张表记住
 
-| 参数 | 数的对象 | 作用域 | 默认 | 规则上限 | 错误 |
-|---|---|---|---|---|---|
-| `RLIMIT_NOFILE` | 本进程 fd | 进程 | 1024 / 524288 | 由 `fs.nr_open` 卡 | EMFILE |
-| `fs.nr_open` | 不是计数，是校验线 | 全机 | 1048576 | 2147483584 | EPERM / EINVAL |
-| `fs.file-max` | 整机 `struct file` | 全机 | 内存/10，systemd 改 LONG_MAX | LONG_MAX | ENFILE |
-| `fs.file-nr` | 已用 / 空闲 / 上限 | 全机只读 | — | — | — |
-| `RLIMIT_NPROC` | 同 real UID 的线程 | UID | 发行版定 | 无独立常数 | EAGAIN |
-| `threads-max` | 整机线程 | 全机 | 按 1/8 RAM 反推 | 1073741823 | EAGAIN |
-| `pid_max` | PID 编号空间 | 全机 | 32768 或 1024×CPU | 4194304 | 编号耗尽即回绕 |
-| `pids.max` | cgroup 任务数 | cgroup | max | max | EAGAIN |
-| `memory.max` | cgroup 内存 | cgroup | max | 物理内存 | OOM kill |
+| 参数 | 数的对象（作用域） | 默认 → 规则上限 | 错误 |
+|---|---|---|---|
+| `RLIMIT_NOFILE` | 本进程 fd（进程） | 1024/524288 → 由 `fs.nr_open` 卡 | EMFILE |
+| `fs.nr_open` | 不是计数，是校验线（全机） | 1048576 → 2147483584 | EPERM / EINVAL |
+| `fs.file-max` | 整机 `struct file`（全机） | 内存/10 → LONG_MAX | ENFILE |
+| `fs.file-nr` | 已用 / 空闲 / 上限（全机只读） | — | — |
+| `RLIMIT_NPROC` | 同 real UID 的线程（UID） | 发行版定 → 无独立常数 | EAGAIN |
+| `threads-max` | 整机线程（全机） | 1/8 RAM 反推 → 1073741823 | EAGAIN |
+| `pid_max` | PID 编号空间（全机） | 32768 或 1024×CPU → 4194304 | 编号回绕 |
+| `pids.max` / `memory.max` | cgroup 任务数 / 内存（cgroup） | max → max | EAGAIN / OOM |
 
 ### 所谓"软硬件含义"，落在三种成本上
 
