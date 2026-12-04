@@ -36,30 +36,133 @@ LLMS 索引： [llms.txt](/llms.txt)
 
 ## 六个内核参数，各管一段
 
-上面是概念分层，具体落到参数上，一共就这几个：
+这些参数的定义分散在 `setrlimit(2)`、`proc_sys_fs(5)`、`proc_sys_kernel(5)` 和 cgroup v2 文档里。下面逐条抄官方原文，再翻译成"它到底数什么、默认多少、上限多少、撞上会怎样"。
 
-| 参数 | 管什么（默认值） | 撞上时 |
-|---|---|---|
-| `RLIMIT_NOFILE`（`ulimit -n`） | 单进程 fd 数，soft 1024 / hard 524288 | `EMFILE` |
-| `fs.nr_open` | 全机单进程 fd 上限，1048576 | `setrlimit` → `EPERM` |
-| `fs.file-max` | 全机文件句柄总数，按内存算 | `ENFILE` |
-| `fs.file-nr` | 只读用量计数器 | — |
-| `RLIMIT_NPROC`（`ulimit -u`） | 同 UID 的线程数，视发行版 | `fork` → `EAGAIN` |
-| `kernel.threads-max` | 全机线程数，按内存算 | `fork` → `EAGAIN` |
-| `kernel.pid_max` | PID 回绕点，**不限制进程数** | — |
-| cgroup `pids.max` / `memory.max` | 单个 cgroup 的进程数 / 内存 | `EAGAIN` / OOM kill |
+### ① `RLIMIT_NOFILE`：一个进程能开几个 fd
 
-几条容易混淆的关系：
+> This specifies a value one greater than the maximum file descriptor number that can be opened by this process. Attempts (open(2), pipe(2), dup(2), etc.) to exceed this limit yield the error EMFILE.
+>
+> — `setrlimit(2)`
 
-**谁卡谁。** `ulimit -Sn` 是实际生效的软限，`ulimit -Hn` 是软限能抬到的顶，而 hard 的顶是 `fs.nr_open`。三层是"小于等于"的关系，任何一层更小就先撞到那一层。
+- **数的是什么**：这个进程自己的 fd 表。进程退出，计数就没了，别的进程完全不受影响。
+- **默认值**：soft 1024 / hard 524288。这是**发行版和登录系统**给的（`login.defs`、systemd、sshd 各管一段），不是内核常量。
+- **能抬多高**：soft 只能抬到 hard；hard 只能由有 `CAP_SYS_RESOURCE` 的进程抬，且抬不过 `fs.nr_open`。
+- **撞上**：`EMFILE: Too many open files`。
+- **硬件成本**：每个 fd 在内核里挂着一个 `struct file`（打开文件的描述），实测 AF_UNIX socket 约 2.4 KB、`/dev/null` 约 263 B。
 
-**两个"全机"参数不隔离。** `fs.nr_open` 和 `fs.file-max` 在内核里是全局变量，不是 per-netns、per-cgroup 的：容器里读到的就是宿主的值；而写它（如果写得动）改的也是宿主。这是"容器逃不出宿主内核"的根本原因，和 cgroup 无关。
+### ② `fs.nr_open`：全机"nofile 能设多高"的闸门
 
-**`file-max` 与 `nr_open` 分工不同。** `nr_open` 管单个进程能有多少 fd，`file-max` 管整机 `struct file` 总数（超了是 `ENFILE`）。现代 systemd 直接把 `file-max` 推到 `LONG_MAX`，等于关掉这道闸门，只留 `nr_open` 这一道。
+> This file imposes a ceiling on the value to which the RLIMIT_NOFILE resource limit can be raised (see getrlimit(2)). This ceiling is enforced for both unprivileged and privileged process. The default value in this file is 1048576. (Before Linux 2.6.25, the ceiling for RLIMIT_NOFILE was hard-coded to the same value.)
+>
+> — `proc_sys_fs(5)`
 
-**`pid_max` 不是进程数上限。** 它只决定 PID 用满一圈后从哪儿重新开始。把 `pid_max` 当"最多能开多少进程"是很常见的误读——进程/线程数由 `threads-max`、`RLIMIT_NPROC` 和 cgroup `pids.max` 管。
+- **数的是什么**：它不数对象，是一条**校验线**——`setrlimit(RLIMIT_NOFILE, x)` 里 x 的上界。
+- **默认值**：1048576。注意这是**发行版的默认值**，Ubuntu 的 systemd 会把它顶到 2147483584。
+- **上限**：x86_64 是 2147483584，来自 `min(INT_MAX, SIZE_MAX/sizeof(void *)) & -BITS_PER_LONG`（内核 `fs/file.c`）；32 位约 10.7 亿。
+- **撞上**：设 `RLIMIT_NOFILE` 超过它 → `EPERM`；往 `nr_open` 本身写超过 21 亿 → `EINVAL`（实测）。
+- **关键**：它是**全机变量，不随 namespace 隔离**，容器里读到的就是宿主的值。
 
-**`nproc` 对 root 无效。** man 7 写得很直白：`RLIMIT_NPROC` 对拥有 `CAP_SYS_ADMIN` 或 `CAP_SYS_RESOURCE`、或 real UID 为 0 的进程不生效。这就是实验 5 里 root 设 48 却能开 80 个线程的原因，也是"在容器里给 root 配 `ulimit -u`"基本无意义的依据。
+### ③ `fs.file-max`：整机一共能有多少个打开文件
+
+> This file defines a system-wide limit on the number of open files for all processes. System calls that fail when encountering this limit fail with the error ENFILE. ... If you get lots of error messages in the kernel log about running out of file handles ... (look for "VFS: file-max limit <number> reached"), try increasing this value.
+>
+> — `proc_sys_fs(5)`
+
+> The value in file-max denotes the maximum number of file-handles that the Linux kernel will allocate.
+>
+> — kernel docs, `admin-guide/sysctl/fs`
+
+- **数的是什么**：整机所有进程加起来、内核已经分配的打开文件描述总数——就是 `fs.file-nr` 的第一个数。
+- **默认值**：内核初始化时**按内存算**，约 `MemTotal(kB)/10`，也就是"每 1 KB 内存换 1 个文件句柄"：7.6 GB → 760007，2 GB → 202153（实测与公式一致）。但 systemd 240 起会把它改写成 `LONG_MAX`，所以在现代发行版上这个默认值基本见不到。
+- **上限**：`LONG_MAX`（percpu 计数器是 `long`）。
+- **撞上**：`ENFILE`（注意不是 `EMFILE`），内核日志打 `VFS: file-max limit N reached`。
+- **和 `nr_open` 的分工**：一个管单进程（`nr_open`），一个管整机总量（`file-max`），互不替代。
+
+### ④ `fs.file-nr`：只读计数器
+
+> This (read-only) file contains three numbers: the number of allocated file handles; the number of free file handles; and the maximum number of file handles (i.e., the same value as /proc/sys/fs/file-max). ... Since Linux 2.6, the kernel does deallocate freed file handles, and the "free file handles" value is always zero.
+>
+> — `proc_sys_fs(5)`
+
+- 三个数：**已分配 / 空闲 / 上限**。第二个数在现代内核上恒为 0，不是异常。
+- 用法：第一个数贴近第三个数，就该查是谁在漏 fd 了。
+- 容器里看到的是同一份计数器（实测宿主 2068 / LXC 2075 / Docker 2214，随进程活动浮动）。
+
+### ⑤ `RLIMIT_NPROC`：同一 real UID 的线程数
+
+> This is a limit on the number of extant process (or, more precisely on Linux, threads) for the real user ID of the calling process. So long as the current number of processes belonging to this process's real user ID is greater than or equal to this limit, fork(2) fails with the error EAGAIN.
+>
+> The RLIMIT_NPROC limit is not enforced for processes that have either the CAP_SYS_ADMIN or the CAP_SYS_RESOURCE capability, or run with real user ID 0.
+>
+> — `setrlimit(2)`
+
+- **数的是什么**：按 **real UID** 聚合的活线程数。不是"你的进程"，是"你这个 uid 名下所有进程的线程总和"。
+- **默认值**：发行版决定（常见普通用户 10813 一类），内核没有统一常量。
+- **撞上**：`fork()` 返回 `EAGAIN`。
+- **最大的坑**：root、`CAP_SYS_ADMIN`、`CAP_SYS_RESOURCE` **完全不检查**。实验 5 里非 root 第 48 个线程失败、同参数 root 开 80 个照常，就是这个原因。
+- **硬件成本**：每个线程 ≈ `task_struct`（约 1–2 KB）+ 内核栈（默认 16 KB 虚拟地址），所以这条参数本质在防线程把内存吃光，真正的整机兜底是 `threads-max`。
+
+### ⑥ `kernel.threads-max`：整机线程总数
+
+> This value controls the maximum number of threads that can be created using fork(). During initialization the kernel sets this value such that even if the maximum number of threads is created, the thread structures occupy only a part (1/8th) of the available RAM pages.
+>
+> The maximum value that can be written to threads-max is given by the constant FUTEX_TID_MASK (0x3fffffff). If a value outside of this range is written to threads-max an EINVAL error occurs.
+>
+> — kernel docs, `admin-guide/sysctl/kernel`
+
+> The value written is checked against the available RAM pages. If the thread structures would occupy too much (more than 1/8th) of the available RAM pages, threads-max is reduced accordingly.
+>
+> — `proc_sys_kernel(5)`
+
+- **默认值**：内核按"线程结构最多占 1/8 RAM"反推（实测 8 GB → 40063，2 GB → 15593）。
+- **上限**：1073741823（`FUTEX_TID_MASK`），写超了 `EINVAL`（实测）。
+- **撞上**：`fork()` 返回 `EAGAIN`。
+- **写了也会被砍**：man 页明说，写入值还要按可用 RAM 再校验一次，超出 1/8 就自动调低。
+
+### ⑦ `kernel.pid_max`：PID 编号空间
+
+> This file specifies the value at which PIDs wrap around (i.e., the value in this file is one greater than the maximum PID). PIDs greater than this value are not allocated; thus, the value in this file also acts as a system-wide limit on the total number of processes and threads.
+>
+> — `proc_sys_kernel(5)`
+
+- **默认值**：内核取 `max(32768, 1024×CPU)`；man 页写的 32768 是老默认。systemd 241 之后一律设成 4194304。
+- **上限**：64 位是 2²² = 4194304（`PID_MAX_LIMIT`）；32 位最大 32768。
+- **纠正一个常见说法**：它**确实是**系统级进程数上限（PID 不能重复），只是这个数字比 `threads-max`（4 万）和内存能撑的量都大两个数量级，现实中永远轮不到它先响。想"支持更多进程"去调 `pid_max`，是拧错了旋钮。
+
+### ⑧ cgroup `pids.max` / `memory.max`：容器真正撞的墙
+
+> `pids.max`: Hard limit of number of processes.
+>
+> `memory.max`: Memory usage hard limit. ... If a cgroup's memory usage reaches this limit and can't be reduced, the OOM killer is invoked in the cgroup.
+>
+> — kernel docs, `admin-guide/cgroup-v2`
+
+- **默认值**：两个都是 `max`（不限制），必须显式设置。
+- **数的是什么**：cgroup 子树内的任务数 / 被 charge 到该 cgroup 的内存页。
+- **撞上**：`pids.max` → `fork` `EAGAIN`（实测 `--pids-limit 64` 时第 64 次失败）；`memory.max` → 进程被 OOM killer 杀掉（SIGKILL，退出码 137）。
+- **与内核参数的区别**：这是"配额"，可以设得比内核总上限小得多。容器里先撞的一般就是这两个，而不是 `nr_open`。
+
+### 一张表记住
+
+| 参数 | 数的对象 | 作用域 | 默认 | 规则上限 | 错误 |
+|---|---|---|---|---|---|
+| `RLIMIT_NOFILE` | 本进程 fd | 进程 | 1024 / 524288 | 由 `fs.nr_open` 卡 | EMFILE |
+| `fs.nr_open` | 不是计数，是校验线 | 全机 | 1048576 | 2147483584 | EPERM / EINVAL |
+| `fs.file-max` | 整机 `struct file` | 全机 | 内存/10，systemd 改 LONG_MAX | LONG_MAX | ENFILE |
+| `fs.file-nr` | 已用 / 空闲 / 上限 | 全机只读 | — | — | — |
+| `RLIMIT_NPROC` | 同 real UID 的线程 | UID | 发行版定 | 无独立常数 | EAGAIN |
+| `threads-max` | 整机线程 | 全机 | 按 1/8 RAM 反推 | 1073741823 | EAGAIN |
+| `pid_max` | PID 编号空间 | 全机 | 32768 或 1024×CPU | 4194304 | 编号耗尽即回绕 |
+| `pids.max` | cgroup 任务数 | cgroup | max | max | EAGAIN |
+| `memory.max` | cgroup 内存 | cgroup | max | 物理内存 | OOM kill |
+
+### 所谓"软硬件含义"，落在三种成本上
+
+1. **fd 的成本**：每个打开的文件对应一个 `struct file`，还要挂 inode/dentry。实测 socket 约 2.4 KB/fd、`/dev/null` 约 263 B/fd——这是内存，不是磁盘。
+2. **线程的成本**：`task_struct` 约 1–2 KB，加内核栈（默认 16 KB 虚拟地址，按需分页）。`threads-max` 用"1/8 RAM"给这笔开销兜底，`RLIMIT_NPROC` 则按 uid 限额。
+3. **参数本身的成本**：零。`nr_open`、`file-max`、`pid_max` 都只是校验线或计数器，不预分配内存——所以"把上限调大"不会立刻吃掉内存，真正吃内存的是你随后打开的东西。
+
+官方出处：`setrlimit(2)`、`proc_sys_fs(5)`、`proc_sys_kernel(5)`、`cgroups(7)`，以及内核文档 `admin-guide/sysctl/fs`、`admin-guide/sysctl/kernel`、`admin-guide/cgroup-v2`。
 
 ## 实验环境
 
